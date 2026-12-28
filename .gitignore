@@ -1,0 +1,49 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# builds
+dist/
+build/
+dist-ssr/
+*.local
+.eslintcache
+
+# local leftovers
+.local-postgres/
+
+# env & secrets
+.env
+.env.*
+!.env.example
+!**/.env.example
+
+# private user data (never commit)
+backend/private-data/*
+!backend/private-data/.gitkeep
+backend/private-uploads/*
+!backend/private-uploads/.gitkeep
+backend/storage/pdfs/*
+!backend/storage/pdfs/.gitkeep
+backend/uploads/public/*
+!backend/uploads/public/.gitkeep
+
+# logs
+logs/
+*.log
+npm-debug.log*
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# test / coverage
+coverage/
+.nyc_output/
+
+# archives produced locally
+*.zip

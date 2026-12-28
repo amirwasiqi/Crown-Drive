@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend — lint, migrate, seed, test
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: autolux
+          POSTGRES_PASSWORD: autolux
+          POSTGRES_DB: autolux
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U autolux -d autolux"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      NODE_ENV: test
+      PORT: 4000
+      FRONTEND_URL: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5173
+      DATABASE_URL: postgres://autolux:autolux@127.0.0.1:5432/autolux
+      JWT_ACCESS_SECRET: ci-access-secret-change-me-0123456789abcdef
+      JWT_REFRESH_SECRET: ci-refresh-secret-change-me-0123456789abcdef
+      EMAIL_MODE: mock
+      SMS_MODE: mock
+      PAYMENTS_MODE: mock
+      STORAGE_DRIVER: local
+      DEMO_MODE: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+      - name: Install dependencies
+        working-directory: backend
+        run: npm ci
+      - name: Lint (syntax check)
+        working-directory: backend
+        run: npm run lint
+      - name: Migrate database
+        working-directory: backend
+        run: npm run migrate
+      - name: Seed catalogue
+        working-directory: backend
+        run: npm run seed
+      - name: Run tests
+        working-directory: backend
+        run: npm test
+
+  frontend:
+    name: Frontend — lint and production build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+      - name: Lint
+        working-directory: frontend
+        run: npm run lint
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+        env:
+          VITE_API_URL: http://localhost:4000/api
+          VITE_SITE_URL: http://localhost:5173

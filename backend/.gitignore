@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+private-data/*
+!private-data/.gitkeep
+private-uploads/*
+!private-uploads/.gitkeep
+uploads/public/*
+!uploads/public/.gitkeep
+storage/pdfs/*
+!storage/pdfs/.gitkeep
+coverage/

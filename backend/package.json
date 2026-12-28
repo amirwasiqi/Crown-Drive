@@ -1,0 +1,43 @@
+{
+  "name": "autolux-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AutoLux REST API",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node src/db/migrate.js",
+    "seed": "node src/db/seed.js",
+    "seed:admin": "node src/db/seed-admin.js",
+    "test": "vitest run",
+    "test:flows": "node --test tests/flows.integration.js",
+    "test:watch": "vitest",
+    "lint": "node scripts/lint.mjs"
+  },
+  "dependencies": {
+    "argon2": "^0.44.0",
+    "compression": "^1.7.4",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0",
+    "express-rate-limit": "^7.5.0",
+    "google-auth-library": "^9.15.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "multer": "^1.4.5-lts.1",
+    "otplib": "^12.0.1",
+    "pdfkit": "^0.15.1",
+    "pg": "^8.13.1",
+    "qrcode": "^1.5.4",
+    "stripe": "^17.4.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "supertest": "^7.0.0",
+    "vitest": "^2.1.8"
+  }
+}
