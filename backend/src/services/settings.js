@@ -24,7 +24,7 @@ export async function setSetting(key, value) {
 export async function getPublicSettings() {
   const s = await getSettings();
   return {
-    brand: s.brand || { name: 'AutoLux', tagline: 'Drive the Extraordinary' },
+    brand: s.brand || { name: 'Crown Drive', tagline: 'Drive the Extraordinary' },
     paymentProviders: onlineProviders(),
     customerEmailEnabled: config.email.mode === 'live' && Boolean(config.email.resendKey) && !usesResendTestDomain(),
     social: s.social || {},

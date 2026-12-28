@@ -91,8 +91,8 @@ salesRouter.post('/enquiries', optionalAuth, validate({
   );
 
   const subject = vehicle
-    ? `[AutoLux Sales] ${vehicle.year} ${vehicle.make} ${vehicle.model} enquiry`
-    : '[AutoLux Sales] New vehicle enquiry';
+    ? `[Crown Drive Sales] ${vehicle.year} ${vehicle.make} ${vehicle.model} enquiry`
+    : '[Crown Drive Sales] New vehicle enquiry';
   await sendEmail({
     to: config.email.contactReceiver,
     subject,

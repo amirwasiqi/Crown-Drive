@@ -1,6 +1,6 @@
 # Storage — local files and S3-compatible buckets
 
-AutoLux supports two storage drivers:
+Crown Drive supports two storage drivers:
 
 ```env
 STORAGE_DRIVER=local        # default

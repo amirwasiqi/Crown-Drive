@@ -18,7 +18,7 @@ const VALUES = [
 ];
 
 const TIMELINE = [
-  ['2014', 'A single garage in Los Angeles', 'AutoLux begins with six cars, one mechanic and an unreasonable standard for presentation.'],
+  ['2014', 'A single garage in Los Angeles', 'Crown Drive begins with six cars, one mechanic and an unreasonable standard for presentation.'],
   ['2017', 'The first flagship showroom', 'Our Sunset Boulevard location opens, pairing rentals with a curated sales floor.'],
   ['2020', 'Coast to coast', 'Branches open in New York, Miami and Chicago, bringing the same fleet standard to new cities.'],
   ['2023', 'The workshop collection', 'We launch our own line of detailing products and cabin accessories, tested on our own cars.'],
@@ -26,7 +26,7 @@ const TIMELINE = [
 ];
 
 export default function About() {
-  useDocumentTitle('About AutoLux');
+  useDocumentTitle('About');
   const { stats } = useSettings();
 
   return (
@@ -35,7 +35,7 @@ export default function About() {
         eyebrow="Our story"
         title="Built by people"
         accent="who drive"
-        text="AutoLux was founded on a simple frustration: renting or buying a special car should feel as good as driving one. We built the company we wished existed."
+        text="Crown Drive was founded on a simple frustration: renting or buying a special car should feel as good as driving one. We built the company we wished existed."
         image={HERO}
         crumbs={[{ label: 'About' }]}
       >
@@ -55,7 +55,7 @@ export default function About() {
               a handover that takes five minutes rather than fifty. That conviction has not changed as we have grown.
             </Typography>
             <Typography sx={{ mt: 1.6, color: 'text.secondary', fontSize: 15, lineHeight: 1.9 }}>
-              Today AutoLux operates rental and sales showrooms in six US cities, a certified pre-owned programme, and a
+              Today Crown Drive operates rental and sales showrooms in six US cities, a certified pre-owned programme, and a
               small workshop collection of products we use ourselves. What connects them is the same standard, applied
               without compromise.
             </Typography>

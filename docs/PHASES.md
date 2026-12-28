@@ -1,6 +1,6 @@
 # Delivery phases
 
-AutoLux was built breadth-first in six integrated phases. Each phase left the application runnable, and later phases extended rather than replaced earlier work.
+Crown Drive was built breadth-first in six integrated phases. Each phase left the application runnable, and later phases extended rather than replaced earlier work.
 
 ## Phase 1 — Foundation and public website
 
@@ -61,4 +61,4 @@ AutoLux was built breadth-first in six integrated phases. Each phase left the ap
 
 ## Final package
 
-`AutoLux-Final-Integrated-Phase-1-to-6.zip` contains the complete frontend, backend, migrations, seed data, tests, documentation, environment examples, CI and deployment configuration — excluding `node_modules`, real `.env` files, secrets, private data, uploads and generated artifacts.
+`CrownDrive-Final-Integrated-Phase-1-to-6.zip` contains the complete frontend, backend, migrations, seed data, tests, documentation, environment examples, CI and deployment configuration — excluding `node_modules`, real `.env` files, secrets, private data, uploads and generated artifacts.

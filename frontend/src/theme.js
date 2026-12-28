@@ -6,11 +6,12 @@ export const ink = '#070707';
 export const coal = '#0D0D0D';
 export const graphite = '#151515';
 export const cream = '#F3EEE2';
-export const muted = '#9A958A';
+export const muted = '#B5AFA4';
 
 const theme = createTheme({
   palette: {
     mode: 'dark',
+    gold, cream, goldLight, graphite, coal, ink, muted,
     primary: { main: gold, light: goldLight, dark: '#9C7C2E', contrastText: '#080808' },
     secondary: { main: cream, contrastText: '#080808' },
     background: { default: ink, paper: coal },
@@ -38,13 +39,18 @@ const theme = createTheme({
         body: { backgroundColor: ink, color: cream },
       },
     },
+    MuiButtonBase: { styleOverrides: { root: { '&.Mui-focusVisible': { outline: '2px solid #E6CD8A', outlineOffset: 3 } } } },
+    MuiStack: { defaultProps: { useFlexGap: true } },
     MuiButton: {
       defaultProps: { disableElevation: true },
       styleOverrides: {
-        root: { borderRadius: 4, paddingInline: 22, paddingBlock: 10 },
+        root: { borderRadius: 6, paddingInline: 20, paddingBlock: 10, lineHeight: 1.5, minHeight: 42, textAlign: 'center' },
+        sizeSmall: { paddingInline: 13, paddingBlock: 7, minHeight: 36 },
+        sizeLarge: { minHeight: 48 }, 
         containedPrimary: {
           background: `linear-gradient(120deg, ${gold} 0%, ${goldLight} 100%)`,
           color: '#080808',
+          '&.Mui-disabled': { background: '#272521', color: '#a49e92' },
           '&:hover': { background: `linear-gradient(120deg, ${goldLight} 0%, ${gold} 100%)` },
         },
         outlinedPrimary: { borderColor: alpha(gold, 0.55) },
@@ -66,10 +72,11 @@ const theme = createTheme({
     MuiTextField: { defaultProps: { variant: 'outlined', size: 'small' } },
     MuiOutlinedInput: {
       styleOverrides: {
-        root: { backgroundColor: 'rgba(255,255,255,0.02)' },
-        notchedOutline: { borderColor: 'rgba(200,162,74,0.22)' },
+        root: { backgroundColor: 'rgba(255,255,255,0.025)', borderRadius: 7, '&:hover .MuiOutlinedInput-notchedOutline': { borderColor: goldLight } },
+        notchedOutline: { borderColor: 'rgba(200,162,74,0.36)' },
       },
     },
+    MuiTableContainer: { styleOverrides: { root: { maxWidth: '100%', overflowX: 'auto' } } },
     MuiChip: { styleOverrides: { root: { borderRadius: 4 } } },
     MuiTableCell: {
       styleOverrides: {

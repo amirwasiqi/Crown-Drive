@@ -25,7 +25,7 @@ const SORTS = [
 ];
 
 export default function Products() {
-  useDocumentTitle('The AutoLux shop');
+  useDocumentTitle('Shop');
   const [products, setProducts] = useState([]);
   const [categories, setCategories] = useState([]);
   const [meta, setMeta] = useState({ page: 1, pages: 1, total: 0 });
@@ -115,7 +115,7 @@ export default function Products() {
             sx={{ width: { xs: '100%', sm: 340 } }}
             InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} /></InputAdornment> }}
           />
-          <Stack direction="row" spacing={1.5} alignItems="center">
+          <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0, justifyContent: 'space-between', flexWrap: 'wrap' }}>
             <Typography sx={{ fontSize: 12.5, color: 'text.secondary' }}>{meta.total} products</Typography>
             <TextField select size="small" value={sort} onChange={(e) => { setSort(e.target.value); setPage(1); }} sx={{ minWidth: 170 }}>
               {SORTS.map(([v, l]) => <MenuItem key={v} value={v}>{l}</MenuItem>)}
@@ -127,7 +127,7 @@ export default function Products() {
           <EmptyState title="No products found" text="Try a different search or browse another collection." action={<Button variant="contained" onClick={() => { setSearch(''); setCategory(''); }}>Show everything</Button>} />
         ) : (
           <>
-            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, 1fr)', sm: 'repeat(3, 1fr)', lg: 'repeat(4, 1fr)' }, gap: { xs: 1.6, md: 2.4 } }}>
+            <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(auto-fit, minmax(min(100%, 170px), 1fr))', sm: 'repeat(3, minmax(0, 1fr))', lg: 'repeat(4, minmax(0, 1fr))' }, gap: { xs: 1.6, md: 2.4 } }}>
               {products.map((p, i) => (
                 <FadeIn key={p.id} delay={i * 0.03}>
                   <ProductCard product={p} />

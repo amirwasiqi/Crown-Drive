@@ -1,5 +1,5 @@
 /**
- * AutoLux seed script — idempotent.
+ * Crown Drive seed script — idempotent.
  * Creates roles/permissions, branches, the vehicle catalogue, shop products,
  * coupons, company settings and (when DEMO_MODE=true) clearly-labelled demo
  * accounts plus sample transactions so the dashboards have real data.
@@ -16,8 +16,8 @@ import { ensurePrivateFile } from '../services/firstSignin.js';
 
 const BRANCHES = [
   {
-    slug: 'beverly-hills', name: 'AutoLux Beverly Hills', address: '9200 Wilshire Blvd', city: 'Beverly Hills',
-    state: 'CA', zip: '90212', phone: '+1 (310) 555-0140', email: 'beverlyhills@autolux.example',
+    slug: 'beverly-hills', name: 'Crown Drive Beverly Hills', address: '9200 Wilshire Blvd', city: 'Beverly Hills',
+    state: 'CA', zip: '90212', phone: '+1 (310) 555-0140', email: 'beverlyhills@crowndrive.example',
     lat: 34.0669, lng: -118.4001, manager_name: 'Daniel Reyes',
     hours: [
       { day: 'Mon–Fri', open: '08:00', close: '20:00' },
@@ -28,8 +28,8 @@ const BRANCHES = [
     delivery_options: { enabled: true, radiusMiles: 35, fee: 79 },
   },
   {
-    slug: 'miami', name: 'AutoLux Miami', address: '1450 Brickell Ave', city: 'Miami',
-    state: 'FL', zip: '33131', phone: '+1 (305) 555-0182', email: 'miami@autolux.example',
+    slug: 'miami', name: 'Crown Drive Miami', address: '1450 Brickell Ave', city: 'Miami',
+    state: 'FL', zip: '33131', phone: '+1 (305) 555-0182', email: 'miami@crowndrive.example',
     lat: 25.7617, lng: -80.1918, manager_name: 'Sofia Alvarez',
     hours: [
       { day: 'Mon–Fri', open: '08:00', close: '20:00' },
@@ -40,8 +40,8 @@ const BRANCHES = [
     delivery_options: { enabled: true, radiusMiles: 40, fee: 69 },
   },
   {
-    slug: 'manhattan', name: 'AutoLux Manhattan', address: '350 5th Ave', city: 'New York',
-    state: 'NY', zip: '10118', phone: '+1 (212) 555-0117', email: 'manhattan@autolux.example',
+    slug: 'manhattan', name: 'Crown Drive Manhattan', address: '350 5th Ave', city: 'New York',
+    state: 'NY', zip: '10118', phone: '+1 (212) 555-0117', email: 'manhattan@crowndrive.example',
     lat: 40.7484, lng: -73.9857, manager_name: 'Marcus Bennett',
     hours: [
       { day: 'Mon–Fri', open: '07:00', close: '21:00' },
@@ -52,8 +52,8 @@ const BRANCHES = [
     delivery_options: { enabled: true, radiusMiles: 25, fee: 99 },
   },
   {
-    slug: 'chicago', name: 'AutoLux Chicago', address: '401 N Michigan Ave', city: 'Chicago',
-    state: 'IL', zip: '60611', phone: '+1 (312) 555-0164', email: 'chicago@autolux.example',
+    slug: 'chicago', name: 'Crown Drive Chicago', address: '401 N Michigan Ave', city: 'Chicago',
+    state: 'IL', zip: '60611', phone: '+1 (312) 555-0164', email: 'chicago@crowndrive.example',
     lat: 41.8896, lng: -87.6244, manager_name: 'Elena Petrova',
     hours: [
       { day: 'Mon–Fri', open: '08:00', close: '19:00' },
@@ -64,8 +64,8 @@ const BRANCHES = [
     delivery_options: { enabled: true, radiusMiles: 30, fee: 75 },
   },
   {
-    slug: 'dallas', name: 'AutoLux Dallas', address: '1717 Main St', city: 'Dallas',
-    state: 'TX', zip: '75201', phone: '+1 (214) 555-0139', email: 'dallas@autolux.example',
+    slug: 'dallas', name: 'Crown Drive Dallas', address: '1717 Main St', city: 'Dallas',
+    state: 'TX', zip: '75201', phone: '+1 (214) 555-0139', email: 'dallas@crowndrive.example',
     lat: 32.7809, lng: -96.8021, manager_name: 'James Carter',
     hours: [
       { day: 'Mon–Fri', open: '08:00', close: '20:00' },
@@ -76,8 +76,8 @@ const BRANCHES = [
     delivery_options: { enabled: true, radiusMiles: 45, fee: 65 },
   },
   {
-    slug: 'las-vegas', name: 'AutoLux Las Vegas', address: '3600 S Las Vegas Blvd', city: 'Las Vegas',
-    state: 'NV', zip: '89109', phone: '+1 (702) 555-0125', email: 'lasvegas@autolux.example',
+    slug: 'las-vegas', name: 'Crown Drive Las Vegas', address: '3600 S Las Vegas Blvd', city: 'Las Vegas',
+    state: 'NV', zip: '89109', phone: '+1 (702) 555-0125', email: 'lasvegas@crowndrive.example',
     lat: 36.1128, lng: -115.1733, manager_name: 'Olivia Chen',
     hours: [
       { day: 'Mon–Sun', open: '07:00', close: '23:00' },
@@ -159,7 +159,7 @@ function vehicleDescription(v) {
   return `The ${year} ${make} ${model} is a premium ${category.toLowerCase()} combining ${hp} hp from its ${engine} ` +
     `with a ${transmission.toLowerCase()} transmission. Seating ${seats} with ${doors} doors, it delivers a refined, ` +
     `confident drive with ${fuel.toLowerCase()} efficiency — ideal for business travel, family journeys and weekend escapes. ` +
-    `Each AutoLux vehicle is inspected, detailed and maintained to the highest standard before every handover.`;
+    `Each Crown Drive vehicle is inspected, detailed and maintained to the highest standard before every handover.`;
 }
 
 async function seedRoles() {
@@ -315,7 +315,7 @@ async function seedProducts() {
        VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'[]'::jsonb,$9,$10,'active',$11)
        ON CONFLICT (slug) DO NOTHING RETURNING id`,
       [slug, name, `ALX-${cat.toUpperCase().slice(0, 3)}-${String(100 + i)}`, catIds[cat], description, price, compareAt,
-        stock, JSON.stringify({ Brand: 'AutoLux', Category: cat, Warranty: '12 months' }),
+        stock, JSON.stringify({ Brand: 'Crown Drive', Category: cat, Warranty: '12 months' }),
         i % 5 === 0, Math.round((4.5 + (i % 4) * 0.1) * 100) / 100],
     );
     if (rows.length) created += 1;
@@ -341,8 +341,8 @@ async function seedCoupons() {
 
 async function seedSettings() {
   const settings = {
-    brand: { name: 'AutoLux', tagline: 'Drive the Extraordinary', email: 'hello@autolux.example', phone: '+1 (800) 555-0199' },
-    social: { instagram: 'https://instagram.com/autolux', facebook: 'https://facebook.com/autolux', x: 'https://x.com/autolux', youtube: 'https://youtube.com/@autolux' },
+    brand: { name: 'Crown Drive', tagline: 'Drive the Extraordinary', email: 'hello@crowndrive.example', phone: '+1 (800) 555-0199' },
+    social: {},
     taxes: { rate: 0.0825, label: 'Sales tax' },
     rental: {
       minAge: 21, deposit: 500, mileagePerDay: 200, lateFeePerHour: 35,
@@ -491,8 +491,8 @@ async function seedDemoTransactions(demoUserIds, branchIds) {
   for (let i = 0; i < 5; i += 1) {
     await query(
       `INSERT INTO notifications (user_id,type,title,body) VALUES ($1,'system',$2,$3)`,
-      [customerId, i === 0 ? 'Welcome to AutoLux' : 'Reservation update', i === 0
-        ? 'Your AutoLux account is ready. Explore the fleet and book your first drive.'
+      [customerId, i === 0 ? 'Welcome to Crown Drive' : 'Reservation update', i === 0
+        ? 'Your Crown Drive account is ready. Explore the fleet and book your first drive.'
         : 'There has been an update to one of your reservations.'],
     );
   }

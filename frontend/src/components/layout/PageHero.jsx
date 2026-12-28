@@ -36,7 +36,7 @@ export default function PageHero({
         <Aurora />
       )}
 
-      <Box className="container-lux" sx={{ position: 'relative', zIndex: 1, py: { xs: 6, md: 8 }, width: '100%' }}>
+      <Box className="container-lux" sx={{ position: 'relative', zIndex: 1, py: { xs: 6, md: 8 } }}>
         <Breadcrumbs separator={<NavigateNextIcon sx={{ fontSize: 14 }} />} sx={{ mb: 3, '& .MuiBreadcrumbs-separator': { mx: 1 } }}>
           <MuiLink component={Link} to="/" underline="hover" sx={{ fontSize: 11.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'text.secondary' }}>Home</MuiLink>
           {crumbs.map((c) => (
@@ -49,7 +49,7 @@ export default function PageHero({
         {eyebrow && <Typography className="eyebrow" sx={{ mb: 1.4 }}>{eyebrow}</Typography>}
         <Typography
           variant="h1"
-          sx={{ fontSize: { xs: 40, sm: 54, md: 68 }, lineHeight: 0.98, maxWidth: 900, textAlign: align }}
+          sx={{ fontSize: 'clamp(2.35rem, 5.4vw, 4.25rem)', lineHeight: 1.06, maxWidth: 900, textAlign: align === 'left' ? 'start' : align }}
         >
           <SplitText text={title} />
           {accent && <> <Box component="span" className="gold-text"><SplitText text={accent} delay={0.2} /></Box></>}

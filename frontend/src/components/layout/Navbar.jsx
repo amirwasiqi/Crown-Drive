@@ -22,6 +22,7 @@ import { LANGUAGES, applyDirection } from '../../i18n';
 import { initials } from '../../lib/format';
 
 const LINKS = [
+  { to: '/', key: 'home' },
   { to: '/rentals', key: 'rentals' },
   { to: '/sales', key: 'sales' },
   { to: '/products', key: 'products' },
@@ -70,13 +71,10 @@ export default function Navbar() {
 
   return (
     <>
-      <Box sx={{ bgcolor: '#0a0a0a', borderBottom: '1px solid rgba(200,162,74,0.14)' }}>
-        <Box className="container-lux" sx={{ py: 0.7, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
-          <Typography sx={{ fontSize: 11, letterSpacing: '0.14em', color: 'text.secondary', display: { xs: 'none', sm: 'block' } }}>
+      <Box sx={{ display: { xs: 'none', sm: 'block' }, bgcolor: '#0a0a0a', borderBottom: '1px solid rgba(200,162,74,0.14)' }}>
+        <Box className="container-lux" sx={{ py: 0.25, display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 2 }}>
+          <Typography sx={{ fontSize: 10, letterSpacing: '0.12em', color: 'text.secondary', display: { xs: 'none', sm: 'block' } }}>
             COMPLIMENTARY DELIVERY WITHIN 25 MILES · {brand?.phone || '+1 (800) 555-0199'}
-          </Typography>
-          <Typography sx={{ fontSize: 11, letterSpacing: '0.14em', color: 'gold', display: { xs: 'block', sm: 'none' } }}>
-            SIX US LOCATIONS · OPEN 7 DAYS
           </Typography>
           <Stack direction="row" spacing={1.5} alignItems="center">
             <Button component={Link} to="/faq" size="small" sx={{ fontSize: 10.5, letterSpacing: '0.16em', minWidth: 0, px: 0.5, color: 'text.secondary' }}>FAQ</Button>
@@ -97,24 +95,26 @@ export default function Navbar() {
           boxShadow: 'none',
         }}
       >
-        <Toolbar className="container-lux" sx={{ minHeight: { xs: 66, md: 78 }, px: { xs: '0 !important' }, display: 'flex', gap: 2 }}>
+        <Toolbar disableGutters className="container-lux" sx={{ minHeight: { xs: 66, md: 76 }, gap: { xs: 0.5, sm: 1.5 } }}>
           <Logo />
 
-          <Stack direction="row" spacing={0.2} sx={{ ml: 4, flex: 1, display: { xs: 'none', md: 'flex' } }}>
+          <Stack component="nav" aria-label="Main" direction="row" sx={{ flex: 1, justifyContent: 'center', display: { xs: 'none', lg: 'flex' } }}>
             {LINKS.map((link) => (
               <Button
                 key={link.to}
                 component={NavLink}
                 to={link.to}
+                end={link.to === '/'}
                 sx={{
                   color: 'text.primary',
                   fontSize: 13,
                   fontWeight: 500,
-                  px: 1.4, whiteSpace: 'nowrap',
+                  px: 'clamp(8px, 0.9vw, 14px)', py: 1.4, minWidth: 0, whiteSpace: 'nowrap',
+                  '&:hover': { color: 'primary.light', bgcolor: 'transparent' },
                   position: 'relative',
                   '&.active': { color: 'primary.main' },
                   '&.active::after': {
-                    content: '""', position: 'absolute', bottom: 4, left: 12, right: 12, height: '2px', borderRadius: '2px', bgcolor: 'currentColor', pointerEvents: 'none',
+                    content: '""', position: 'absolute', bottom: 3, left: 11, right: 11, height: '2px', borderRadius: '2px', bgcolor: 'currentColor', pointerEvents: 'none',
                   },
                 }}
               >
@@ -123,18 +123,18 @@ export default function Navbar() {
             ))}
           </Stack>
 
-          <Stack direction="row" spacing={0.8} alignItems="center" sx={{ ml: 'auto' }}>
+          <Stack direction="row" alignItems="center" sx={{ marginInlineStart: 'auto', gap: { xs: 0, sm: 0.65 }, whiteSpace: 'nowrap' }}>
             <Tooltip title="Change language">
-              <IconButton size="small" onClick={(e) => setLangAnchor(e.currentTarget)} sx={{ color: 'text.primary' }}>
+              <IconButton aria-label="Change language" onClick={(e) => setLangAnchor(e.currentTarget)} sx={{ color: 'text.primary', gap: 0.6 }}>
                 <LanguageIcon fontSize="small" />
+                <Typography component="span" sx={{ fontSize: 11, textTransform: 'uppercase', display: { xs: 'none', sm: 'block' } }}>
+                  {currentLang.code}
+                </Typography>
               </IconButton>
             </Tooltip>
-            <Typography component="span" sx={{ fontSize: 11, textTransform: 'uppercase', display: { xs: 'none', lg: 'block' }, cursor: 'pointer' }} onClick={(e) => setLangAnchor(e.currentTarget)}>
-              {currentLang.code}
-            </Typography>
 
             <Tooltip title="Your cart">
-              <IconButton size="small" onClick={openDrawer} sx={{ color: 'text.primary' }}>
+              <IconButton aria-label="Your cart" onClick={openDrawer} sx={{ color: 'text.primary' }}>
                 <Badge badgeContent={count} color="primary" sx={{ '& .MuiBadge-badge': { fontSize: 9, height: 16, minWidth: 16 } }}>
                   <ShoppingBagOutlinedIcon fontSize="small" />
                 </Badge>
@@ -152,7 +152,7 @@ export default function Navbar() {
                   <Avatar src={user.avatar_url || undefined} sx={{ width: 26, height: 26, fontSize: 12, bgcolor: 'rgba(200,162,74,0.25)', color: 'gold' }}>
                     {initials(user.full_name)}
                   </Avatar>
-                  <Box sx={{ textAlign: 'left', display: { xs: 'none', lg: 'block' } }}>
+                  <Box sx={{ textAlign: 'start', maxWidth: 96, display: { xs: 'none', xl: 'block' }, '& p': { overflow: 'hidden', textOverflow: 'ellipsis' } }}>
                     <Typography sx={{ fontSize: 12, lineHeight: 1.1 }}>{user.full_name?.split(' ')[0]}</Typography>
                     <Typography sx={{ fontSize: 9.5, color: 'text.secondary', textTransform: 'uppercase', letterSpacing: '0.1em' }}>{user.role_key?.replace('_', ' ')}</Typography>
                   </Box>
@@ -170,11 +170,11 @@ export default function Navbar() {
             ) : (
               <Stack direction="row" spacing={1} sx={{ display: { xs: 'none', sm: 'flex' } }}>
                 <Button component={Link} to="/login" size="small" sx={{ color: 'text.primary' }}>{t('nav.login')}</Button>
-                <Button component={Link} to="/rentals" variant="contained" size="small">{t('nav.bookNow')}</Button>
+                <Button component={Link} to="/rentals" variant="contained" size="small" sx={{ display: { sm: 'none', md: 'inline-flex' } }}>{t('nav.bookNow')}</Button>
               </Stack>
             )}
 
-            <IconButton sx={{ display: { md: 'none' }, color: 'text.primary' }} onClick={() => setMobileOpen(true)}>
+            <IconButton aria-label="Open menu" aria-expanded={mobileOpen} sx={{ display: { lg: 'none' }, color: 'text.primary' }} onClick={() => setMobileOpen(true)}>
               <MenuIcon />
             </IconButton>
           </Stack>
@@ -234,17 +234,21 @@ export default function Navbar() {
       >
         <Box sx={{ p: 2.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Logo size="sm" />
-          <IconButton onClick={() => setMobileOpen(false)}><CloseIcon /></IconButton>
+          <IconButton aria-label="Close menu" onClick={() => setMobileOpen(false)}><CloseIcon /></IconButton>
         </Box>
         <Divider sx={{ borderColor: 'rgba(200,162,74,0.14)' }} />
-        <List sx={{ px: 1.5, py: 2 }}>
+        <List component="nav" aria-label="Mobile" sx={{
+          px: 1.5, py: 1.5,
+          '& .MuiListItemButton-root': { minHeight: 46, borderRadius: '6px' },
+          '& .active': { color: 'primary.light', bgcolor: 'rgba(200,162,74,0.10)', boxShadow: 'inset 3px 0 #C8A24A' },
+        }}>
           {LINKS.map((link) => (
-            <ListItemButton key={link.to} component={NavLink} to={link.to} sx={{ borderRadius: 2 }}>
-              <ListItemText primaryTypographyProps={{ fontSize: 16, fontFamily: '"Cormorant Garamond", serif' }} primary={t(`nav.${link.key}`)} />
+            <ListItemButton key={link.to} component={NavLink} to={link.to} end={link.to === '/'} onClick={() => setMobileOpen(false)}>
+              <ListItemText primaryTypographyProps={{ fontSize: 15, fontWeight: 500 }} primary={t(`nav.${link.key}`)} />
             </ListItemButton>
           ))}
-          <ListItemButton component={NavLink} to="/faq" sx={{ borderRadius: 2 }}>
-            <ListItemText primaryTypographyProps={{ fontSize: 16, fontFamily: '"Cormorant Garamond", serif' }} primary={t('nav.faq')} />
+          <ListItemButton component={NavLink} to="/faq" onClick={() => setMobileOpen(false)}>
+            <ListItemText primaryTypographyProps={{ fontSize: 15, fontWeight: 500 }} primary={t('nav.faq')} />
           </ListItemButton>
         </List>
         <Divider sx={{ borderColor: 'rgba(200,162,74,0.14)' }} />

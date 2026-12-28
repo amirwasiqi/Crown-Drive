@@ -178,7 +178,7 @@ export default function VehicleDetail() {
         eyebrow={vehicle.category}
         title={`${vehicle.make} ${vehicle.model}`}
         accent={String(vehicle.year)}
-        text={vehicle.description || 'Hand-selected, fully inspected and prepared to the AutoLux standard.'}
+        text={vehicle.description || 'Hand-selected, fully inspected and prepared to the Crown Drive standard.'}
         image={imageFor(vehicle) || images[0]}
         height={{ xs: 380, md: 460 }}
         crumbs={[{ label: isRent ? 'Rentals' : 'For sale', to: isRent ? '/rentals' : '/sales' }, { label: vehicleName(vehicle) }]}
@@ -252,7 +252,7 @@ export default function VehicleDetail() {
               {tab === 0 && (
                 <Box>
                   <Typography sx={{ color: 'text.secondary', lineHeight: 1.9, fontSize: 14.5 }}>
-                    {vehicle.description || `The ${vehicle.year} ${vehicle.make} ${vehicle.model} represents the best of the ${vehicle.category.toLowerCase()} segment — ${vehicle.horsepower ? `${vehicle.horsepower} horsepower, ` : ''}${vehicle.transmission.toLowerCase()} transmission and a cabin finished to a standard that rewards every mile. Each AutoLux vehicle passes a 180-point inspection before it joins the fleet.`}
+                    {vehicle.description || `The ${vehicle.year} ${vehicle.make} ${vehicle.model} represents the best of the ${vehicle.category.toLowerCase()} segment — ${vehicle.horsepower ? `${vehicle.horsepower} horsepower, ` : ''}${vehicle.transmission.toLowerCase()} transmission and a cabin finished to a standard that rewards every mile. Each Crown Drive vehicle passes a 180-point inspection before it joins the fleet.`}
                   </Typography>
                   <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr 1fr', sm: 'repeat(4, 1fr)' }, gap: 1.6, mt: 3 }}>
                     {[
@@ -338,7 +338,7 @@ export default function VehicleDetail() {
                     </Stack>
                   ))}
                   <Typography sx={{ fontSize: 12, color: 'text.secondary', mt: 1 }}>
-                    Full terms are presented at checkout and included in your contract PDF. AutoLux does not provide legal advice.
+                    Full terms are presented at checkout and included in your contract PDF. Crown Drive does not provide legal advice.
                   </Typography>
                 </Stack>
               )}
@@ -441,7 +441,7 @@ export default function VehicleDetail() {
               <Divider sx={{ my: 2, borderColor: 'rgba(200,162,74,0.16)' }} />
               <Stack spacing={1.2}>
                 <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-                  <Box component="span" sx={{ color: 'text.primary', fontWeight: 600 }}>Pick-up:</Box> {vehicle.branch_name || 'AutoLux'} — {vehicle.branch_address || `${vehicle.branch_city}, ${vehicle.branch_state}`}
+                  <Box component="span" sx={{ color: 'text.primary', fontWeight: 600 }}>Pick-up:</Box> {vehicle.branch_name || 'Crown Drive'} — {vehicle.branch_address || `${vehicle.branch_city}, ${vehicle.branch_state}`}
                 </Typography>
                 {insurance.length > 0 && isRent && (
                   <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>

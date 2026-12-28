@@ -131,7 +131,7 @@ export default function AdminBranches() {
     <AdminPage
       eyebrow="Fleet"
       title="Branches"
-      text="Every AutoLux location with its address, staffing, opening hours and delivery radius."
+      text="Every Crown Drive location with its address, staffing, opening hours and delivery radius."
       actions={can('branches:write') && (
         <Button variant="contained" startIcon={<AddIcon sx={{ fontSize: 17 }} />} onClick={openCreate}>Add branch</Button>
       )}

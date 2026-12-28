@@ -54,7 +54,7 @@ export default function ProductCard({ product }) {
       </Box>
       <Box sx={{ p: 2.2, display: 'flex', flexDirection: 'column', flex: 1 }}>
         <Typography sx={{ fontSize: 10, letterSpacing: '0.18em', textTransform: 'uppercase', color: 'text.secondary' }}>
-          {product.category_name || 'AutoLux'}
+          {product.category_name || 'Crown Drive'}
         </Typography>
         <Typography sx={{ fontWeight: 600, fontSize: 15, mt: 0.6, minHeight: 44 }}>{product.name}</Typography>
         <Stack direction="row" alignItems="center" spacing={0.5} sx={{ mt: 0.4 }}>

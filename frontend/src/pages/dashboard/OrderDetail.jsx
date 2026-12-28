@@ -125,7 +125,7 @@ export default function DashboardOrderDetail() {
               </Typography>
             ) : (
               <Typography sx={{ fontSize: 13.5, color: 'text.secondary' }}>
-                Collect from your selected AutoLux branch. Bring your order reference and a photo ID.
+                Collect from your selected Crown Drive branch. Bring your order reference and a photo ID.
               </Typography>
             )}
             {order.tracking_number && (

@@ -1,6 +1,6 @@
 # Database setup and migrations
 
-AutoLux targets PostgreSQL 15+ (developed and tested on PostgreSQL 18.1). The schema lives in `backend/src/db/migrations/001_init.sql` and is applied by a small migration runner.
+Crown Drive targets PostgreSQL 15+ (developed and tested on PostgreSQL 18.1). The schema lives in `backend/src/db/migrations/001_init.sql` and is applied by a small migration runner.
 
 ## Local setup
 

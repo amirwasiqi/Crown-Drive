@@ -104,7 +104,7 @@ export default function Sales() {
       <Box sx={{ p: 2, border: '1px solid rgba(200,162,74,0.16)', borderRadius: 2, bgcolor: 'rgba(200,162,74,0.04)' }}>
         <Stack direction="row" spacing={1} alignItems="center" sx={{ mb: 0.8 }}>
           <VerifiedIcon sx={{ color: 'gold', fontSize: 18 }} />
-          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>AutoLux Certified</Typography>
+          <Typography sx={{ fontSize: 13, fontWeight: 600 }}>Crown Drive Certified</Typography>
         </Stack>
         <Typography sx={{ fontSize: 12, color: 'text.secondary', lineHeight: 1.7 }}>
           Every certified vehicle passes a 172-point inspection and includes a 12-month warranty.
@@ -155,7 +155,7 @@ export default function Sales() {
           </Stack>
         </Stack>
 
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '260px 1fr' }, gap: { xs: 3, md: 4 }, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '260px minmax(0, 1fr)' }, gap: { xs: 3, md: 4 }, alignItems: 'start' }}>
           <Box sx={{ display: { xs: 'none', md: 'block' }, position: 'sticky', top: 100, p: 2.4, border: '1px solid rgba(200,162,74,0.14)', borderRadius: '14px', bgcolor: '#101010' }}>
             {sidebar}
           </Box>
@@ -164,7 +164,7 @@ export default function Sales() {
               <EmptyState title="No vehicles match those filters" text="Try widening your budget or clearing a filter — or speak with our sales team about a bespoke search." action={<Button variant="contained" onClick={reset}>Clear filters</Button>} />
             ) : (
               <>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' }, gap: 2.4 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 2.4 }}>
                   {mapped.map((v, i) => (
                     <FadeIn key={v.id} delay={i * 0.04}>
                       <VehicleCard vehicle={v} mode="sale" />

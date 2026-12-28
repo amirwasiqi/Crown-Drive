@@ -116,7 +116,7 @@ export default function AdminUserDetail() {
     }
   };
 
-  const generatePassword = () => setPassword(`AutoLux-${Math.random().toString(36).slice(2, 10)}A1`);
+  const generatePassword = () => setPassword(`CrownDrive-${Math.random().toString(36).slice(2, 10)}A1`);
 
   const resetPassword = async () => {
     if (password.trim().length < 10) {

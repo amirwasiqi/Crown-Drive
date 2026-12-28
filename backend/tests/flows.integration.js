@@ -51,7 +51,7 @@ before(async () => {
   db.searchParams.set('options', '-c search_path=' + schema);
   Object.assign(process.env, {
     DATABASE_URL: db.href, NODE_ENV: 'test', DEMO_MODE: 'true', DEMO_PASSWORD: password,
-    EMAIL_MODE: 'mock', SMS_MODE: 'mock', PAYMENTS_MODE: 'mock', STORAGE_DRIVER: 'local',
+    EMAIL_MODE: 'mock', GMAIL_SENDER_EMAIL: '', CROWN_CONNECT_GMAIL: '', SMS_MODE: 'mock', PAYMENTS_MODE: 'mock', STORAGE_DRIVER: 'local',
     CONTACT_RECEIVER_EMAIL: 'inbox@example.test', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '',
     JWT_ACCESS_SECRET: randomUUID(), JWT_REFRESH_SECRET: randomUUID(), STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '',
     CORS_ORIGINS: 'http://localhost:5173', LOG_LEVEL: 'error',
@@ -78,7 +78,8 @@ before(async () => {
   const user = await guest('/auth/register', 'post', { fullName, email, password, phone }, 201);
   assert.equal(user.emailDelivery, 'mocked');
   customer = api(user.accessToken);
-  const verify = await customer('/auth/resend-verification', 'post');
+  assert.equal((await customer('/auth/resend-verification', 'post')).emailDelivery, 'recent');
+  const verify = user;
   await guest('/auth/verify-email', 'post', { token: new URL(verify.devVerificationUrl).searchParams.get('token') });
 });
 
@@ -336,6 +337,106 @@ test('Google authorization redirect and cookie exchange with simulated Google re
   assert.ok(refreshed.body.data.permissions.includes('*'));
 });
 
+
+test('verification links expire, are single-use and are issued only after successful sign-in', async () => {
+  const guest = api();
+  const credentials = { email: 'verify@example.test', password };
+  const session = await guest('/auth/register', 'post', { ...credentials, fullName });
+  const account = api(session.accessToken);
+  const token = new URL(session.devVerificationUrl).searchParams.get('token');
+  const id = session.user.id;
+  const age = () => pool.query("UPDATE email_verifications SET created_at = now() - interval '2 minutes' WHERE user_id = $1", [id]);
+  await age();
+  await pool.query("UPDATE email_verifications SET expires_at = now() - interval '1 minute' WHERE user_id = $1", [id]);
+  await guest('/auth/verify-email', 'post', { token }, 400);
+  await guest('/auth/login', 'post', { ...credentials, password: 'wrong' }, 401);
+  const login = await guest('/auth/login', 'post', credentials);
+  assert.equal(login.emailDelivery, 'mocked');
+  assert.equal((await account('/auth/resend-verification', 'post')).emailDelivery, 'recent');
+  await age();
+  const resend = await account('/auth/resend-verification', 'post');
+  const link = new URL(resend.devVerificationUrl);
+  assert.equal(link.pathname, '/verify-email');
+  const data = { token: link.searchParams.get('token') };
+  const attempts = await Promise.all([1, 2].map(() => request(app).post('/api/auth/verify-email').send(data)));
+  assert.deepEqual(attempts.map(r => r.status).sort(), [200, 400]);
+  assert.match(attempts.find(r => r.status === 200).body.data.message, /account is verified/);
+  assert.equal((await account('/auth/me')).user.email_verified, true);
+  await guest('/auth/verify-email', 'post', { token: new URL(login.devVerificationUrl).searchParams.get('token') }, 400);
+  assert.equal((await guest('/auth/login', 'post', credentials)).emailDelivery, undefined);
+});
+
+test('sender consent is owner-only, separate from sign-in, and sends only the intended verification', async t => {
+  const { OAuth2Client } = await import('google-auth-library');
+  const { config } = await import('../src/config/env.js');
+  const original = config.email;
+  const owner = 'sender@example.test';
+  const agent = request.agent(app);
+  const scope = 'https://www.googleapis.com/auth/gmail.send';
+  t.after(() => {
+    config.email = original;
+    process.env.CROWN_CONNECT_GMAIL = '';
+    config.google.clientId = process.env.GOOGLE_CLIENT_ID = '';
+    config.google.clientSecret = process.env.GOOGLE_CLIENT_SECRET = '';
+  });
+  config.google.clientId = process.env.GOOGLE_CLIENT_ID = 'sender-test.apps.googleusercontent.com';
+  config.google.clientSecret = process.env.GOOGLE_CLIENT_SECRET = 'fixture';
+  config.email = { ...original, mode: 'live', gmailSender: owner, from: 'Crown Drive <onboarding@resend.dev>', resendKey: 'fixture' };
+  const connect = () => agent.get('/api/auth/gmail/connect').set('Host', 'localhost');
+  await connect().expect(404);
+  process.env.CROWN_CONNECT_GMAIL = '1';
+  const userUrl = new URL((await agent.get('/api/auth/google')).headers.location);
+  assert.ok(!userUrl.searchParams.get('scope').includes('gmail'));
+  const begin = async () => {
+    const url = new URL((await connect().expect(302)).headers.location);
+    assert.equal(url.searchParams.get('scope'), 'openid email ' + scope);
+    assert.equal(url.searchParams.get('code_challenge_method'), 'S256');
+    return url.searchParams.get('state');
+  };
+  const complete = state => agent.get('/api/auth/google/callback').set('Host', 'localhost').query({ state, code: 'fixture' });
+  let identity = 'different@example.test';
+  t.mock.method(OAuth2Client.prototype, 'getToken', async () => ({
+    tokens: { id_token: 'fixture', scope, refresh_token: 'fixture' },
+  }));
+  t.mock.method(OAuth2Client.prototype, 'verifyIdToken', async () => ({
+    getPayload: () => ({ email_verified: true, email: identity }),
+  }));
+  await complete(await begin()).expect(403);
+  identity = owner;
+  const state = await begin();
+  await complete(state + 'wrong').expect(400);
+  await complete(state).expect(200);
+  await complete(state).expect(400);
+  const messages = [];
+  t.mock.method(OAuth2Client.prototype, 'request', async opts => {
+    messages.push(opts);
+    return { data: { id: 'sent' } };
+  });
+  const guest = api();
+  const credentials = { email: 'recipient@example.test', password };
+  const session = await guest('/auth/register', 'post', { ...credentials, fullName: 'A <strong>driver</strong>' });
+  assert.equal(session.emailDelivery, 'sent');
+  assert.equal(session.devVerificationUrl, undefined);
+  assert.equal(messages.length, 1);
+  assert.equal(messages[0].url, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send');
+  const mime = Buffer.from(messages[0].data.raw, 'base64url').toString();
+  const [headers, body] = mime.split('\r\n\r\n');
+  assert.ok(headers.includes('To: ' + credentials.email));
+  assert.ok(headers.includes('From: Crown Drive <' + owner + '>'));
+  const html = Buffer.from(body, 'base64').toString();
+  assert.ok(html.includes('&lt;strong&gt;driver'));
+  const link = new URL(html.match(/href="([^"]+)"[^>]*>Verify my account/)[1]);
+  assert.equal(link.origin, new URL(config.frontendUrl).origin);
+  await guest('/auth/verify-email', 'post', { token: link.searchParams.get('token') });
+  assert.equal((await guest('/auth/login', 'post', credentials)).user.email_verified, true);
+  assert.equal(messages.length, 1);
+  OAuth2Client.prototype.request.mock.mockImplementation(async () => { throw new Error('unavailable'); });
+  const fail = await guest('/auth/register', 'post', { fullName, password, email: 'retry@example.test' });
+  assert.equal(fail.emailDelivery, 'failed');
+  OAuth2Client.prototype.request.mock.mockImplementation(async () => ({ data: { id: 'retried' } }));
+  assert.equal((await api(fail.accessToken)('/auth/resend-verification', 'post')).emailDelivery, 'sent');
+});
+
 test('non-demo mode blocks seeded users and prevents simulated purchases', async (t) => {
   const { config } = await import('../src/config/env.js');
   const agent = api();
@@ -360,7 +461,7 @@ test('contact form routes one Resend notification to the owner with visitor repl
   const { config } = await import('../src/config/env.js');
   const original = config.email;
   t.after(() => { config.email = original; });
-  config.email = { ...original, from: 'AutoLux <onboarding@resend.dev>', mode: 'live', resendKey: 'local-fixture' };
+  config.email = { ...original, from: 'Crown Drive <onboarding@resend.dev>', mode: 'live', resendKey: 'local-fixture' };
   const calls = [];
   t.mock.method(globalThis, 'fetch', async (url, options) => {
     calls.push(JSON.parse(options.body));

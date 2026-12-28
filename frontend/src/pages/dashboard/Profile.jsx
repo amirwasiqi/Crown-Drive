@@ -209,7 +209,7 @@ export default function DashboardProfile() {
               {[
                 ['notifEmail', 'Email updates', 'Booking confirmations, receipts and status changes.'],
                 ['notifSms', 'SMS alerts', 'Short texts for pickup reminders and urgent changes.'],
-                ['notifInapp', 'In-app notifications', 'A quiet feed inside your AutoLux dashboard.'],
+                ['notifInapp', 'In-app notifications', 'A quiet feed inside your Crown Drive dashboard.'],
                 ['marketingOptIn', 'Occasional offers', 'New arrivals, seasonal offers and driving stories.'],
               ].map(([key, label, hint]) => (
                 <FormControlLabel

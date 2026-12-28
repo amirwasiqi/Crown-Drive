@@ -359,7 +359,7 @@ export default function Booking() {
                     <TextField label="Issuing region / state" fullWidth required value={form.driver.licenseRegion} onChange={(e) => setDriver({ licenseRegion: e.target.value })} />
                   </Stack>
                   <TextField label="Licence expiry" type="date" required value={form.driver.licenseExpiresAt} onChange={(e) => setDriver({ licenseExpiresAt: e.target.value })} InputLabelProps={{ shrink: true }} sx={{ maxWidth: { sm: 260 } }} />
-                  <TextField label="Notes for the AutoLux team (optional)" multiline minRows={2} value={form.notes} onChange={(e) => set({ notes: e.target.value })} />
+                  <TextField label="Notes for the Crown Drive team (optional)" multiline minRows={2} value={form.notes} onChange={(e) => set({ notes: e.target.value })} />
                 </Stack>
                 <Alert severity="info" sx={{ mt: 2.4, bgcolor: 'rgba(200,162,74,0.06)' }}>
                   Your licence is verified against your booking. You can upload a copy later from your dashboard.
@@ -396,7 +396,7 @@ export default function Booking() {
                     label={<Typography sx={{ fontSize: 13 }}>I have read and accept the <Link to="/terms" target="_blank" style={{ color: '#C8A24A' }}>rental terms</Link> and <Link to="/privacy" target="_blank" style={{ color: '#C8A24A' }}>privacy policy</Link>, and confirm I hold a valid driving licence.</Typography>}
                   />
                   <Alert severity="info" icon={<LockIcon />} sx={{ mt: 2, bgcolor: 'rgba(200,162,74,0.06)' }}>
-                    Your card is never stored by AutoLux. Payments are processed by the configured provider.
+                    Your card is never stored by Crown Drive. Payments are processed by the configured provider.
                   </Alert>
                 </Box>
               </Stack>

@@ -6,13 +6,13 @@ export default function Terms() {
       title="Terms of Service"
       eyebrow="The agreement"
       updated="January 2026"
-      intro="These terms govern your use of the AutoLux platform, our rental fleet, vehicle sales and online shop. By creating an account or completing a booking you accept them."
+      intro="These terms govern your use of the Crown Drive platform, our rental fleet, vehicle sales and online shop. By creating an account or completing a booking you accept them."
       sections={[
         {
           id: 'platform',
           title: 'The platform',
           paragraphs: [
-            'AutoLux operates a digital automotive platform that connects customers with rental vehicles, vehicles for sale, automotive products and related concierge services across our branch network.',
+            'Crown Drive operates a digital automotive platform that connects customers with rental vehicles, vehicles for sale, automotive products and related concierge services across our branch network.',
             'We may update features, inventory and pricing at any time. Material changes to these terms are announced on this page with a revised date.',
           ],
         },
@@ -75,7 +75,7 @@ export default function Terms() {
           id: 'liability',
           title: 'Limitation of liability',
           paragraphs: [
-            'To the fullest extent permitted by law, AutoLux is not liable for indirect or consequential loss arising from platform use. Nothing in these terms excludes liability for death, personal injury caused by negligence, or fraud.',
+            'To the fullest extent permitted by law, Crown Drive is not liable for indirect or consequential loss arising from platform use. Nothing in these terms excludes liability for death, personal injury caused by negligence, or fraud.',
           ],
         },
         {

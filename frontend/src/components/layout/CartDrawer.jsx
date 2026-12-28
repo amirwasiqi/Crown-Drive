@@ -48,7 +48,7 @@ export default function CartDrawer() {
         {!items.length ? (
           <EmptyState
             title="Your cart is empty"
-            text="Explore the AutoLux shop for premium care and accessories."
+            text="Explore the Crown Drive shop for premium care and accessories."
             action={<Button component={Link} to="/products" onClick={closeDrawer} variant="contained" fullWidth>Browse the shop</Button>}
             icon={<ShoppingBagOutlinedIcon sx={{ fontSize: 40 }} />}
           />

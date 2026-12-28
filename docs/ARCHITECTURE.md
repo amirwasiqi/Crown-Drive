@@ -2,7 +2,7 @@
 
 ## Overview
 
-AutoLux is a two-application monorepo:
+Crown Drive is a two-application monorepo:
 
 - `frontend/` — React 18 SPA built with Vite. It talks to the API over `/api` (proxied in development, `VITE_API_URL` in production).
 - `backend/` — Express 5 ESM REST API. It owns authentication, RBAC, pricing, inventory, reservations, orders, payments, notifications, PDFs and the admin surface.

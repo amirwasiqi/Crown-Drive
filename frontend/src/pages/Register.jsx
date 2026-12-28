@@ -23,7 +23,7 @@ export default function Register() {
   const navigate = useNavigate();
   const toast = useToast();
   const { register } = useAuth();
-  const [providers, setProviders] = useState({ google: false });
+  const [providers, setProviders] = useState({ google: null });
   const [form, setForm] = useState({
     fullName: '', email: '', phone: '', password: '', confirm: '', consent: false,
   });
@@ -32,7 +32,7 @@ export default function Register() {
   const [error, setError] = useState('');
 
   useEffect(() => {
-    authApi.providers().then((r) => setProviders(r.data.data || {})).catch(() => {});
+    authApi.providers().then((r) => setProviders(r.data.data || {})).catch(() => setProviders({ google: false }));
   }, []);
 
   const set = (patch) => setForm((f) => ({ ...f, ...patch }));
@@ -64,8 +64,8 @@ export default function Register() {
         phone: form.phone.trim() || undefined,
         consent: true,
       });
-      toast.success('Welcome to AutoLux — your account is ready');
-      if (session.emailDelivery !== 'sent') toast.info('Your account is ready, but the verification email could not be sent.');
+      if (session.emailDelivery === 'sent') toast.success('Welcome to Crown Drive. Check your inbox to verify your account.');
+      else toast.warning('Your account is ready. We couldn’t send the verification email. Try again in your profile.');
       navigate('/dashboard', { replace: true });
     } catch (err) {
       setError(apiError(err, 'We could not create your account. Please try again.'));
@@ -79,7 +79,7 @@ export default function Register() {
       eyebrow="Join the club"
       title="Create your"
       accent="account"
-      text="One account for rentals, vehicle purchases and the AutoLux shop — with a garage that remembers everything you love."
+      text="One account for rentals, vehicle purchases and the Crown Drive shop — with a garage that remembers everything you love."
       footer={(
         <Typography sx={{ fontSize: 13.5, color: 'text.secondary' }}>
           Already a member? <Link to="/login" style={{ color: '#C8A24A' }}>Sign in</Link>
@@ -151,9 +151,9 @@ export default function Register() {
       >
         Continue with Google
       </Button>
-      {!providers.google && (
+      {providers.google === false && (
         <Typography sx={{ fontSize: 11, color: 'text.secondary', mt: 1, textAlign: 'center' }}>
-          Google sign-in activates when OAuth keys are configured.
+          Google sign-in is currently unavailable. Please use email and password.
         </Typography>
       )}
     </AuthShell>

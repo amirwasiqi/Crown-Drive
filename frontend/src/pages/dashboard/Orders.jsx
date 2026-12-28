@@ -45,7 +45,7 @@ export default function DashboardOrders() {
     <DashPage
       eyebrow="Shop"
       title="My orders"
-      text="Track deliveries, review what you bought and download receipts for every AutoLux shop order."
+      text="Track deliveries, review what you bought and download receipts for every Crown Drive shop order."
       action={(
         <Stack direction="row" spacing={1.4}>
           <TextField select size="small" value={filter} onChange={(e) => setFilter(e.target.value)} sx={{ minWidth: 170 }}>

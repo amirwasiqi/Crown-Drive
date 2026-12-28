@@ -75,6 +75,6 @@ In demo mode the checkout offers **“Demo payment (no charge)”** alongside St
 - [ ] Test a small live payment and a refund
 - [ ] Confirm receipts and emails
 - [ ] Review tax/shipping settings in **Admin → Settings**
-- [ ] PCI scope: card data is handled by the provider, never by AutoLux
+- [ ] PCI scope: card data is handled by the provider, never by Crown Drive
 
 **Status in this environment:** the integration code is complete and mock payments are fully tested. Live charges were not executed because no production keys were available.

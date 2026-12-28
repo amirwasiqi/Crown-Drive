@@ -90,7 +90,7 @@ export default function DashboardNotifications() {
     <DashPage
       eyebrow="Inbox"
       title="Notifications"
-      text="Booking updates, order progress, verification news and the occasional note from the AutoLux team."
+      text="Booking updates, order progress, verification news and the occasional note from the Crown Drive team."
       action={(
         <Stack direction="row" spacing={1.2} alignItems="center">
           <Button

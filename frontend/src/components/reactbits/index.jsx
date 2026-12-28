@@ -24,11 +24,11 @@ export function SplitText({
         style={{ display: 'inline-block' }}
       >
         {words.map((word, i) => (
-          <span key={`${word}-${i}`} style={{ display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom' }}>
+          <span key={`${word}-${i}`} style={{ display: 'inline-block', maxWidth: '100%', verticalAlign: 'baseline' }}>
             <motion.span
               variants={{ hidden: { y, opacity: 0, rotate: 2 }, visible: { y: 0, opacity: 1, rotate: 0 } }}
               transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
-              style={{ display: 'inline-block', whiteSpace: 'pre' }}
+              style={{ display: 'inline-block', maxWidth: '100%', whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}
             >
               {word}
               {i < words.length - 1 ? ' ' : ''}
@@ -258,7 +258,7 @@ export function FadeIn({ children, delay = 0, y = 24, sx, ...rest }) {
       component={motion.div}
       initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
+      viewport={{ once: true, amount: 'some' }}
       transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
       sx={sx}
       {...rest}

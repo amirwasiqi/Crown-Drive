@@ -14,12 +14,12 @@ import { recordFirstSignIn } from '../services/firstSignin.js';
 import { ensurePrivateFile } from '../services/firstSignin.js';
 
 function strongPassword() {
-  return `AutoLux-${crypto.randomBytes(6).toString('base64url')}A1!`;
+  return `CrownDrive-${crypto.randomBytes(6).toString('base64url')}A1!`;
 }
 
 const email = (process.env.ADMIN_EMAIL || process.argv[2] || '').trim().toLowerCase();
 const password = process.env.ADMIN_PASSWORD || process.argv[3] || strongPassword();
-const fullName = process.env.ADMIN_NAME || process.argv[4] || 'AutoLux Owner';
+const fullName = process.env.ADMIN_NAME || process.argv[4] || 'Crown Drive Owner';
 
 if (!email || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
   console.error('Provide ADMIN_EMAIL (or first CLI argument) with a valid email address.');

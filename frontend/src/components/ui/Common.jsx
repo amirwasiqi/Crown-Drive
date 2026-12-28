@@ -66,7 +66,7 @@ export function PriceRow({ label, value, strong = false, accent = false }) {
 
 export function useDocumentTitle(title) {
   useEffect(() => {
-    const suffix = 'AutoLux';
+    const suffix = 'Crown Drive';
     document.title = title ? `${title} · ${suffix}` : `${suffix} — Drive the Extraordinary`;
     return () => { document.title = `${suffix} — Drive the Extraordinary`; };
   }, [title]);

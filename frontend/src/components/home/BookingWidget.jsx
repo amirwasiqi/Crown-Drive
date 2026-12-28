@@ -40,8 +40,8 @@ export default function BookingWidget({ compact = false }) {
       onSubmit={submit}
       sx={{
         display: 'grid',
-        gridTemplateColumns: { xs: '1fr', md: compact ? '1fr 1fr 1.2fr auto' : '1fr 1fr 1.2fr auto' },
-        gap: 1.4,
+        gridTemplateColumns: { xs: 'minmax(0, 1fr)', sm: 'repeat(2, minmax(0, 1fr))', md: '1fr 1fr 1.2fr auto' },
+        gap: 2,
         p: { xs: 2, md: 2 },
         borderRadius: '14px',
         background: 'rgba(13,13,13,0.86)',
@@ -53,6 +53,7 @@ export default function BookingWidget({ compact = false }) {
     >
       <TextField
         label="Pick-up"
+        required inputProps={{ min: isoDaysFromNow(0) }}
         type="date"
         value={form.pickup}
         onChange={(e) => setForm({ ...form, pickup: e.target.value })}
@@ -62,6 +63,7 @@ export default function BookingWidget({ compact = false }) {
       />
       <TextField
         label="Return"
+        required inputProps={{ min: form.pickup }}
         type="date"
         value={form.return}
         onChange={(e) => setForm({ ...form, return: e.target.value })}
@@ -72,6 +74,8 @@ export default function BookingWidget({ compact = false }) {
       <TextField
         select
         label="Pick-up branch"
+        InputLabelProps={{ shrink: true }}
+        SelectProps={{ displayEmpty: true }}
         value={form.branch}
         onChange={(e) => setForm({ ...form, branch: e.target.value })}
         fullWidth

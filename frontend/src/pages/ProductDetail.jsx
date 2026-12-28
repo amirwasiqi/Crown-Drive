@@ -168,7 +168,7 @@ export default function ProductDetail() {
           </Typography>
 
           <Typography sx={{ mt: 2.4, color: 'text.secondary', fontSize: 14.5, lineHeight: 1.85 }}>
-            {product.description || 'A considered addition to any garage, chosen by the AutoLux workshop for quality and longevity.'}
+            {product.description || 'A considered addition to any garage, chosen by the Crown Drive workshop for quality and longevity.'}
           </Typography>
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.6} sx={{ mt: 3.4 }}>

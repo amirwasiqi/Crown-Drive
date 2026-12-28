@@ -38,7 +38,7 @@ export default function ForgotPassword() {
       accent="password?"
       text="Enter your email and we will send a secure, one-time link. The link expires in 60 minutes."
       quote="Every journey deserves a way back."
-      quoteBy="AutoLux member care"
+      quoteBy="Crown Drive member care"
       footer={(
         <Typography sx={{ fontSize: 13.5, color: 'text.secondary' }}>
           Remembered it? <Link to="/login" style={{ color: '#C8A24A' }}>Back to sign in</Link>

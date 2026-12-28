@@ -1,6 +1,6 @@
 # Rollback guide
 
-Rollbacks should be planned before a release. AutoLux keeps state in PostgreSQL, so application rollback and database rollback are separate concerns.
+Rollbacks should be planned before a release. Crown Drive keeps state in PostgreSQL, so application rollback and database rollback are separate concerns.
 
 ## 1. Application rollback (Vercel / Render)
 

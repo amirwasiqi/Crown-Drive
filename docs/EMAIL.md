@@ -1,6 +1,6 @@
 # Email — Resend and the contact inbox
 
-AutoLux sends transactional email through [Resend](https://resend.com). In mock mode nothing leaves the server; messages are logged and marked `mocked` so every flow remains testable.
+Crown Drive sends transactional email through [Resend](https://resend.com). In mock mode nothing leaves the server; messages are logged and marked `mocked` so every flow remains testable.
 
 ## Modes
 
@@ -9,7 +9,7 @@ EMAIL_MODE=mock          # default: log only, no network call
 # EMAIL_MODE=live
 RESEND_API_KEY=
 CONTACT_RECEIVER_EMAIL=your.inbox@gmail.com
-CONTACT_FROM_EMAIL=AutoLux <no-reply@yourdomain.com>
+CONTACT_FROM_EMAIL=Crown Drive <no-reply@yourdomain.com>
 ```
 
 `EMAIL_MODE=live` requires a valid `RESEND_API_KEY`. If the key is missing, the service stays in mock behaviour and logs a warning.
@@ -44,7 +44,7 @@ If the email provider fails, the message is still saved and visible in the inbox
 
 ## Gmail inbox setup
 
-For owner-only delivery, set `CONTACT_FROM_EMAIL="AutoLux <onboarding@resend.dev>"` and use the Resend account email for `CONTACT_RECEIVER_EMAIL`. With `EMAIL_MODE=live` the contact form sends a real notification to the owner. Reply in Gmail to address the visitor directly. The application skips automatic acknowledgements and disables customer replies from the admin inbox with this sender. Customer verification, password resets and other outgoing mail to third parties require a verified domain.
+For owner-only delivery, set `CONTACT_FROM_EMAIL="Crown Drive <onboarding@resend.dev>"` and use the Resend account email for `CONTACT_RECEIVER_EMAIL`. With `EMAIL_MODE=live` the contact form sends a real notification to the owner. Reply in Gmail to address the visitor directly. The application skips automatic acknowledgements and disables customer replies from the admin inbox with this sender. Customer verification, password resets and other outgoing mail to third parties require a verified domain.
 
 1. Create or choose the Gmail inbox that should receive enquiries (for example `autolux.contact@gmail.com`).
 2. Verify your sending domain in Resend (DNS records: SPF, DKIM, DMARC). For trials you may use Resend's onboarding domain, but production should use your own domain.

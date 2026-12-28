@@ -5,7 +5,7 @@ import { ensurePrivateFile, flushPendingFirstSignIns } from './services/firstSig
 import logger from './utils/logger.js';
 
 const server = app.listen(config.port, async () => {
-  logger.info(`AutoLux API listening on http://localhost:${config.port}`, {
+  logger.info(`Crown Drive API listening on http://localhost:${config.port}`, {
     env: config.env,
     demoMode: config.demoMode,
     payments: config.payments.mode,

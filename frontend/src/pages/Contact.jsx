@@ -102,7 +102,7 @@ export default function Contact() {
                     ? 'Your message is on its way to our team. We’ll reply within one business day.'
                     : 'Your message is saved in our team’s inbox. Email notification is delayed, so there’s no need to send it again.'}
                 </Typography>
-                <Stack direction="row" spacing={1.5} sx={{ mt: 3 }}>
+                <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3 }}>
                   <Button onClick={() => setSent(null)} variant="contained">Send another message</Button>
                   <Button component={Link} to="/faq" variant="outlined">Read the FAQ</Button>
                 </Stack>
@@ -130,7 +130,7 @@ export default function Contact() {
                   />
                   <TextField
                     value={form.website} onChange={(e) => set({ website: e.target.value })}
-                    sx={{ position: 'absolute', left: -9999, width: 1, height: 1, overflow: 'hidden' }}
+                    sx={{ position: 'absolute', left: -9999, width: '1px', height: '1px', overflow: 'hidden' }}
                     inputProps={{ tabIndex: -1 }} autoComplete="off" aria-hidden="true"
                   />
                   <FormControlLabel

@@ -25,7 +25,7 @@ export default function Login() {
   const [params] = useSearchParams();
   const toast = useToast();
   const { login, refresh } = useAuth();
-  const [providers, setProviders] = useState({ google: false });
+  const [providers, setProviders] = useState({ google: null });
   const [form, setForm] = useState({ email: '', password: '' });
   const [errors, setErrors] = useState({});
   const [submitting, setSubmitting] = useState(false);
@@ -35,7 +35,7 @@ export default function Login() {
   const [mfaBusy, setMfaBusy] = useState(false);
 
   useEffect(() => {
-    authApi.providers().then((r) => setProviders(r.data.data || {})).catch(() => {});
+    authApi.providers().then((r) => setProviders(r.data.data || {})).catch(() => setProviders({ google: false }));
   }, []);
 
   useEffect(() => {
@@ -46,8 +46,10 @@ export default function Login() {
 
   const from = location.state?.from;
 
-  const finish = (user, message) => {
-    toast.success(message);
+  const finish = (user, message, delivery) => {
+    if (delivery === 'sent' || delivery === 'recent') toast.info('Check your inbox to verify your Crown Drive account.');
+    else if (delivery === 'failed') toast.warning('You’re signed in. We couldn’t send the verification email. Try again in your profile.');
+    else toast.success(message);
     navigate(from || destinationFor(user), { replace: true });
   };
 
@@ -68,7 +70,7 @@ export default function Login() {
         setForm((f) => ({ ...f, password: '' }));
         return;
       }
-      finish(session.user, `Welcome back, ${session.user.full_name?.split(' ')[0] || 'friend'}`);
+      finish(session.user, `Welcome back, ${session.user.full_name?.split(' ')[0] || 'friend'}`, session.emailDelivery);
     } catch (err) {
       const code = err?.response?.data?.error?.code;
       setError(code === 'ACCOUNT_LOCKED'
@@ -88,7 +90,7 @@ export default function Login() {
       const res = await authApi.mfaVerify(mfaTicket, mfaCode.trim());
       setToken(res.data.data.accessToken);
       const user = await refresh();
-      finish(user || res.data.data.user, 'Verified — welcome back');
+      finish(user || res.data.data.user, 'Verified — welcome back', res.data.data.emailDelivery);
     } catch (err) {
       setError(apiError(err, 'That code did not work. Try the next one from your app.'));
     } finally {
@@ -100,13 +102,13 @@ export default function Login() {
     <AuthShell
       eyebrow={mfaTicket ? 'Two-factor verification' : 'Welcome back'}
       title={mfaTicket ? 'One more' : 'Sign in to'}
-      accent={mfaTicket ? 'step' : 'AutoLux'}
+      accent={mfaTicket ? 'step' : 'Crown Drive'}
       text={mfaTicket
         ? 'Enter the six-digit code from your authenticator app, or a recovery code.'
         : 'Manage reservations, vehicle orders and the details of your garage in one place.'}
       footer={(
         <Typography sx={{ fontSize: 13.5, color: 'text.secondary' }}>
-          New to AutoLux? <Link to="/register" style={{ color: '#C8A24A' }}>Create an account</Link>
+          New to Crown Drive? <Link to="/register" style={{ color: '#C8A24A' }}>Create an account</Link>
         </Typography>
       )}
     >
@@ -167,9 +169,9 @@ export default function Login() {
           >
             Continue with Google
           </Button>
-          {!providers.google && (
+          {providers.google === false && (
             <Typography sx={{ fontSize: 11, color: 'text.secondary', mt: 1, textAlign: 'center' }}>
-              Google sign-in activates when OAuth keys are configured.
+              Google sign-in is currently unavailable. Please use email and password.
             </Typography>
           )}
 

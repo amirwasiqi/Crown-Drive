@@ -52,8 +52,9 @@ export const config = {
 
   email: {
     mode: process.env.EMAIL_MODE || 'mock', // mock | live
+    gmailSender: (process.env.GMAIL_SENDER_EMAIL || '').trim().toLowerCase(),
     resendKey: process.env.RESEND_API_KEY || '',
-    from: process.env.CONTACT_FROM_EMAIL || 'AutoLux <no-reply@autolux.example>',
+    from: process.env.CONTACT_FROM_EMAIL || 'Crown Drive <no-reply@crowndrive.example>',
     contactReceiver: process.env.CONTACT_RECEIVER_EMAIL || 'autolux.contact@gmail.com',
   },
 

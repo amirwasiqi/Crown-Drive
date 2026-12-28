@@ -40,7 +40,7 @@ contactRouter.post('/', contactLimiter, validate({ body: contactSchema }), async
   const saved = rows[0];
 
   const html = `<div style="font-family:Arial,sans-serif;background:#0b0b0b;color:#f5f5f5;padding:28px">
-      <h2 style="color:#d4af37;margin:0 0 12px">New AutoLux contact message</h2>
+      <h2 style="color:#d4af37;margin:0 0 12px">New Crown Drive contact message</h2>
       <p><strong>From:</strong> ${escapeHtml(name)} &lt;${escapeHtml(email)}&gt;</p>
       ${phone ? `<p><strong>Phone:</strong> ${escapeHtml(phone)}</p>` : ''}
       <p><strong>Subject:</strong> ${escapeHtml(subject)}</p>
@@ -52,7 +52,7 @@ contactRouter.post('/', contactLimiter, validate({ body: contactSchema }), async
 
   const delivery = await sendEmail({
     to: config.email.contactReceiver,
-    subject: '[AutoLux Contact] ' + subject.replace(/[\r\n]+/g, ' '),
+    subject: '[Crown Drive Contact] ' + subject.replace(/[\r\n]+/g, ' '),
     text: [name, email, phone, subject, message].filter(Boolean).join('\n\n'),
     html,
     replyTo: email,
@@ -67,11 +67,11 @@ contactRouter.post('/', contactLimiter, validate({ body: contactSchema }), async
   if (!usesResendTestDomain() && delivery.status === 'sent' && email !== config.email.contactReceiver.toLowerCase()) {
     await sendEmail({
       to: email,
-      subject: 'We received your message — AutoLux',
+      subject: 'We received your message — Crown Drive',
       html: `<div style="font-family:Arial,sans-serif;background:#0b0b0b;color:#f5f5f5;padding:28px">
           <h2 style="color:#d4af37">Thank you, ${escapeHtml(name)}</h2>
           <p>Our team has received your message and will reply within one business day.</p>
-          <p style="color:#999;font-size:12px">AutoLux — Drive the Extraordinary</p>
+          <p style="color:#999;font-size:12px">Crown Drive — Drive the Extraordinary</p>
         </div>`,
     });
   }

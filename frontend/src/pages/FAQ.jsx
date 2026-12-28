@@ -52,7 +52,7 @@ const GROUPS = [
     key: 'account',
     label: 'Account & payment',
     items: [
-      ['Which payment methods do you accept?', 'Visa, Mastercard, American Express, Apple Pay and PayPal. Card details are handled by our payment provider and never stored by AutoLux.'],
+      ['Which payment methods do you accept?', 'Visa, Mastercard, American Express, Apple Pay and PayPal. Card details are handled by our payment provider and never stored by Crown Drive.'],
       ['Is my payment secure?', 'When online payment is available, the payment provider processes your details. Please never send card information through the contact form.'],
       ['How do I reset my password?', 'Use the Forgot password link on the sign-in page. We will email a secure, single-use link that expires after 60 minutes.'],
       ['How do I enable two-factor authentication?', 'Open Dashboard → Security → Set up two-factor authentication. Scan the QR code with an authenticator app and store the recovery codes we show you.'],
@@ -84,7 +84,7 @@ export default function FAQ() {
         eyebrow="Help centre"
         title="Answers, before"
         accent="you ask"
-        text="Everything you need to know about renting, buying and shopping with AutoLux. If your question is not here, our concierge team is one message away."
+        text="Everything you need to know about renting, buying and shopping with Crown Drive. If your question is not here, our concierge team is one message away."
         image={HERO}
         height={{ xs: 320, md: 380 }}
         crumbs={[{ label: 'FAQ' }]}

@@ -45,7 +45,7 @@ export default function Cart() {
       {items.length === 0 ? (
         <EmptyState
           title="Your cart is empty"
-          text="Discover detailing essentials, accessories and gifts from the AutoLux workshop."
+          text="Discover detailing essentials, accessories and gifts from the Crown Drive workshop."
           icon={<ShoppingBagOutlinedIcon sx={{ fontSize: 44 }} />}
           action={<Button component={Link} to="/products" variant="contained" size="large">Browse the shop</Button>}
         />
@@ -62,7 +62,7 @@ export default function Cart() {
                         <Typography component={Link} to={`/products/${item.slug}`} sx={{ fontFamily: '"Cormorant Garamond", serif', fontSize: { xs: 20, md: 24 }, lineHeight: 1.2, '&:hover': { color: 'gold' } }}>
                           {item.name}
                         </Typography>
-                        <Typography sx={{ fontSize: 11.5, color: 'text.secondary', mt: 0.3 }}>{item.category_name || 'AutoLux collection'} · {money2(item.unit_price)} each</Typography>
+                        <Typography sx={{ fontSize: 11.5, color: 'text.secondary', mt: 0.3 }}>{item.category_name || 'Crown Drive collection'} · {money2(item.unit_price)} each</Typography>
                       </Box>
                       <IconButton size="small" onClick={async () => { try { await remove(item.product_id); toast.info('Removed from cart'); } catch (err) { toast.error(apiError(err)); } }} aria-label="Remove">
                         <DeleteOutlineIcon fontSize="small" />

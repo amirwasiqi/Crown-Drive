@@ -5,7 +5,7 @@ import QRCode from 'qrcode';
 import { OAuth2Client } from 'google-auth-library';
 import { z } from 'zod';
 import { config, isDemoAccount } from '../config/env.js';
-import { query, one } from '../db/pool.js';
+import { query, one, withTransaction } from '../db/pool.js';
 import {
   hashPassword, verifyPassword, randomToken, sha256,
 } from '../utils/crypto.js';
@@ -20,6 +20,7 @@ import {
 } from '../services/authTokens.js';
 import { recordFirstSignIn } from '../services/firstSignin.js';
 import { getRolePermissions } from '../services/permissions.js';
+import { connectSender, authorizeSender, sendGmailVerification } from '../services/gmail.js';
 import { sendEmail, emailTemplates } from '../services/email.js';
 import { audit, notify } from '../services/audit.js';
 import { REFRESH_COOKIE, clearRefreshCookie } from '../utils/cookies.js';
@@ -61,6 +62,39 @@ async function finishLogin(user, req, res, method, reqMeta = {}) {
     accessToken,
     permissions,
     firstSignIn: Boolean(first),
+    ...(!user.email_verified_at ? await sendVerification(user) : {}),
+  };
+}
+
+async function sendVerification(user) {
+  const raw = randomToken(32);
+  const hash = sha256(raw);
+  // Serialize requests for a single address, including simultaneous sign-ins.
+  const issued = await withTransaction(async (db) => {
+    const { rows } = await db.query('SELECT email_verified_at FROM users WHERE id = $1 FOR UPDATE', [user.id]);
+    if (rows[0]?.email_verified_at) return false;
+    const result = await db.query(
+      `INSERT INTO email_verifications (user_id, token_hash, expires_at)
+       SELECT $1, $2, now() + interval '24 hours'
+       WHERE NOT EXISTS (SELECT 1 FROM email_verifications WHERE user_id = $1
+         AND used_at IS NULL AND created_at > now() - interval '60 seconds')`,
+      [user.id, hash],
+    );
+    return result.rowCount > 0;
+  });
+  if (!issued) return { emailDelivery: 'recent' };
+  const link = new URL('/verify-email', config.frontendUrl);
+  link.searchParams.set('token', raw);
+  const message = { to: user.email, ...emailTemplates.verifyEmail(user.full_name, link.href) };
+  const delivery = await sendGmailVerification(message) ??
+    await sendEmail({ ...message, tags: [{ name: 'type', value: 'verify' }] });
+  if (delivery.status === 'failed' || (delivery.status === 'mocked' && !config.demoMode)) {
+    await query('UPDATE email_verifications SET used_at = now() WHERE token_hash = $1', [hash]);
+    return { emailDelivery: 'failed' };
+  }
+  return {
+    emailDelivery: delivery.status,
+    ...(config.demoMode && delivery.status === 'mocked' ? { devVerificationUrl: link.href } : {}),
   };
 }
 
@@ -90,22 +124,11 @@ authRouter.post('/register', authLimiter, validate({ body: registerSchema }), as
   );
   const user = rows[0];
 
-  const token = await issueEmailToken(user.id, 'email_verifications', 60 * 24);
-  const link = `${config.frontendUrl}/verify-email?token=${token}`;
-  const template = emailTemplates.verifyEmail(fullName, link);
-  const delivery = await sendEmail({ to: email, ...template, tags: [{ name: 'type', value: 'verify' }] });
-
-  await notify(user.id, 'account', 'Welcome to AutoLux', 'Your account is ready. Verify your email to unlock everything.');
+  await notify(user.id, 'account', 'Welcome to Crown Drive', 'Your account is ready. Verify your email to unlock everything.');
   await audit({ actorId: user.id, action: 'auth.register', entity: 'user', entityId: user.id, ip: req.ip });
 
   const session = await finishLogin(user, req, res, 'email', { registered: true });
-  res.status(201).json({
-    data: {
-      ...session,
-      emailDelivery: delivery.status,
-      ...(config.demoMode && config.email.mode !== 'live' ? { devVerificationUrl: link } : {}),
-    },
-  });
+  res.status(201).json({ data: session });
 });
 
 /* ------------------------------------------------------------------- login */
@@ -183,30 +206,24 @@ authRouter.post('/logout-all', authenticate, async (req, res) => {
 /* ------------------------------------------------------------- email verify */
 authRouter.post('/verify-email', validate({ body: verifyEmailSchema }), async (req, res) => {
   const row = await one(
-    `SELECT * FROM email_verifications
-      WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()`,
+    `WITH redeemed AS (
+        UPDATE email_verifications SET used_at = now()
+        WHERE token_hash = $1 AND used_at IS NULL AND expires_at > now()
+        RETURNING user_id
+     ) UPDATE users SET email_verified_at = now() FROM redeemed
+       WHERE users.id = redeemed.user_id AND users.status = 'active' AND users.email_verified_at IS NULL
+       RETURNING users.id AS user_id`,
     [sha256(req.body.token)],
   );
-  if (!row) throw ApiError.badRequest('This verification link is invalid or has expired.');
-  await query('UPDATE email_verifications SET used_at = now() WHERE id = $1', [row.id]);
-  await query('UPDATE users SET email_verified_at = now() WHERE id = $1', [row.user_id]);
+  if (!row) throw ApiError.badRequest('This verification link has expired or has already been used.');
   await audit({ actorId: row.user_id, action: 'auth.email_verified', entity: 'user', entityId: row.user_id, ip: req.ip });
-  res.json({ data: { ok: true, message: 'Email verified' } });
+  res.json({ data: { ok: true, message: 'Your Crown Drive account is verified.' } });
 });
 
 authRouter.post('/resend-verification', authenticate, authLimiter, async (req, res) => {
   if (req.user.email_verified_at) throw ApiError.badRequest('Your email is already verified.');
-  const user = await one('SELECT * FROM users WHERE id = $1', [req.user.id]);
-  const token = await issueEmailToken(user.id, 'email_verifications', 60 * 24);
-  const link = `${config.frontendUrl}/verify-email?token=${token}`;
-  const delivery = await sendEmail({ to: user.email, ...emailTemplates.verifyEmail(user.full_name, link) });
-  res.json({
-    data: {
-      ok: true,
-      emailDelivery: delivery.status,
-      ...(config.demoMode && config.email.mode !== 'live' ? { devVerificationUrl: link } : {}),
-    },
-  });
+  const delivery = await sendVerification(req.user);
+  res.json({ data: { ok: delivery.emailDelivery !== 'failed', ...delivery } });
 });
 
 /* ------------------------------------------------------------ forgot/reset */
@@ -241,7 +258,7 @@ authRouter.post('/reset-password', authLimiter, validate({ body: resetSchema }),
   await query('UPDATE password_resets SET used_at = now() WHERE id = $1', [row.id]);
   await revokeAllSessions(row.user_id);
   const user = await one('SELECT * FROM users WHERE id = $1', [row.user_id]);
-  await sendEmail({ to: user.email, ...emailTemplates.securityAlert(user.full_name, 'Your AutoLux password was changed. If this was not you, contact support immediately.') });
+  await sendEmail({ to: user.email, ...emailTemplates.securityAlert(user.full_name, 'Your Crown Drive password was changed. If this was not you, contact support immediately.') });
   await audit({ actorId: row.user_id, action: 'auth.password_reset', entity: 'user', entityId: row.user_id, ip: req.ip });
   res.json({ data: { ok: true, message: 'Password updated. Please sign in.' } });
 });
@@ -288,7 +305,7 @@ authRouter.post('/mfa/setup', authenticate, authLimiter, async (req, res) => {
      ON CONFLICT (user_id) DO UPDATE SET secret = EXCLUDED.secret, enabled = false`,
     [user.id, secret],
   );
-  const otpauth = authenticator.keyuri(user.email, 'AutoLux', secret);
+  const otpauth = authenticator.keyuri(user.email, 'Crown Drive', secret);
   const qrDataUrl = await QRCode.toDataURL(otpauth);
   res.json({ data: { secret, otpauth, qrDataUrl } });
 });
@@ -387,6 +404,8 @@ authRouter.get('/providers', (_req, res) => {
 
 const oauthState = (nonce) => jwt.sign({ typ: 'oauth', nonce }, config.jwt.accessSecret, { expiresIn: '10m' });
 
+authRouter.get('/gmail/connect', authLimiter, connectSender);
+
 authRouter.get('/google', (req, res) => {
   if (!config.google.enabled) {
     return res.redirect(`${config.frontendUrl}/login?oauth=unavailable`);
@@ -403,6 +422,7 @@ authRouter.get('/google', (req, res) => {
 });
 
 authRouter.get('/google/callback', async (req, res) => {
+  if (String(req.query.state).startsWith('sender.')) return authorizeSender(req, res);
   let stage = 'google_exchange_failed';
   const fail = (code) => res.redirect(`${config.frontendUrl}/auth/callback?error=${encodeURIComponent(code)}`);
   try {

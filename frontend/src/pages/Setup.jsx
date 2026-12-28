@@ -91,7 +91,7 @@ export default function Setup() {
       accent="workspace"
       text="Create the first Super Admin. There is no default password — this account is the root of trust for the entire platform."
       quote="Every great drive begins with a single decision."
-      quoteBy="AutoLux founding team"
+      quoteBy="Crown Drive founding team"
       image="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1400&q=80"
     >
       {error && <Alert severity="error" onClose={() => setError('')} sx={{ mb: 2.4 }}>{error}</Alert>}

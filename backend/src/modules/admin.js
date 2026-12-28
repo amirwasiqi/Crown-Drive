@@ -215,7 +215,7 @@ adminRouter.post('/users', requirePermission('users:write'), validate({
   if (b.role === 'super_admin' && req.user.role_key !== 'super_admin') throw ApiError.forbidden('Only a Super Admin can create another Super Admin');
   const existing = await one('SELECT id FROM users WHERE lower(email) = lower($1)', [b.email]);
   if (existing) throw ApiError.conflict('A user with that email already exists');
-  const tempPassword = b.password || `AutoLux-${Math.random().toString(36).slice(2, 10)}A1`;
+  const tempPassword = b.password || `CrownDrive-${Math.random().toString(36).slice(2, 10)}A1`;
   const hash = await hashPassword(tempPassword);
   const { rows } = await query(
     `INSERT INTO users (email, password_hash, full_name, phone, role_key, branch_id, status, email_verified_at)
@@ -224,8 +224,8 @@ adminRouter.post('/users', requirePermission('users:write'), validate({
   );
   const delivery = await sendEmail({
     to: b.email,
-    subject: 'Your AutoLux staff account',
-    html: `<div style="font-family:Arial;padding:24px"><h2 style="color:#C8A24A">Welcome to AutoLux</h2>
+    subject: 'Your Crown Drive staff account',
+    html: `<div style="font-family:Arial;padding:24px"><h2 style="color:#C8A24A">Welcome to Crown Drive</h2>
       <p>An account has been created for you.</p><p>Email: <strong>${b.email}</strong></p>
       <p>Temporary password: <strong>${tempPassword}</strong></p>
       <p>Please sign in and change your password immediately.</p></div>`,
@@ -527,7 +527,7 @@ adminRouter.get('/exports/:resource.csv', requirePermission('exports:manage'), v
   const { rows } = await query(resource.sql);
   await audit({ actorId: req.user.id, action: 'export.csv', entity: 'export', entityId: req.params.resource, meta: { rows: rows.length }, ip: req.ip });
   res.setHeader('Content-Type', 'text/csv; charset=utf-8');
-  res.setHeader('Content-Disposition', `attachment; filename="autolux-${req.params.resource}-${new Date().toISOString().slice(0, 10)}.csv"`);
+  res.setHeader('Content-Disposition', `attachment; filename="crown-drive-${req.params.resource}-${new Date().toISOString().slice(0, 10)}.csv"`);
   res.send(toCsv(rows));
 });
 
@@ -563,7 +563,7 @@ adminRouter.post('/broadcast', requirePermission('notifications:manage'), valida
         subject: b.emailSubject || b.title,
         html: `<div style="font-family:Arial;padding:24px;background:#0b0b0b;color:#f5f5f5">
           <h2 style="color:#C8A24A">${b.title}</h2><p style="white-space:pre-wrap">${b.message.replace(/[<>]/g, '')}</p>
-          <p style="color:#888;font-size:12px">AutoLux — Drive the Extraordinary</p></div>`,
+          <p style="color:#888;font-size:12px">Crown Drive — Drive the Extraordinary</p></div>`,
       });
       if (r.status === 'failed') failures.push({ user: user.email, channel: 'email', error: r.error });
       else emails += 1;

@@ -33,7 +33,7 @@ const SERVICES = [
   {
     icon: <KeyIcon sx={{ fontSize: 30 }} />,
     title: 'Rentals',
-    text: 'Daily, weekly and monthly access to a curated fleet. Delivered to your door or collected from any AutoLux branch.',
+    text: 'Daily, weekly and monthly access to a curated fleet. Delivered to your door or collected from any Crown Drive branch.',
     to: '/rentals',
     label: 'Explore rentals',
   },
@@ -55,7 +55,7 @@ const SERVICES = [
 
 const TESTIMONIALS = [
   { name: 'Alexandra M.', city: 'Beverly Hills', text: 'The most effortless rental I have ever experienced. The car arrived detailed, charged and exactly as described.', role: 'Range Rover Sport · 7 days' },
-  { name: 'Daniel R.', city: 'Miami', text: 'I bought my 911 through AutoLux. The inspection report was 30 pages deep and every question was answered the same day.', role: 'Porsche 911 Carrera · Purchase' },
+  { name: 'Daniel R.', city: 'Miami', text: 'I bought my 911 through Crown Drive. The inspection report was 30 pages deep and every question was answered the same day.', role: 'Porsche 911 Carrera · Purchase' },
   { name: 'Priya S.', city: 'Manhattan', text: 'Booked a G-Wagon for a weekend in the Hamptons. Delivery was punctual to the minute. This is how it should be done.', role: 'Mercedes G 550 · 3 days' },
 ];
 
@@ -102,28 +102,27 @@ export default function Home() {
       <Box
         sx={{
           position: 'relative',
-          minHeight: { xs: '94vh', md: '100vh' },
+          minHeight: { xs: 'auto', md: 'clamp(560px, 78svh, 840px)' },
           display: 'flex',
           alignItems: 'center',
           overflow: 'hidden',
-          mt: { xs: 0, md: -1 },
         }}
       >
         <Box sx={{ position: 'absolute', inset: 0 }}>
           <Box
             component="img"
             src={HERO_IMAGE}
-            alt="AutoLux performance vehicle"
-            sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 60%', filter: 'saturate(0.85)' }}
+            alt="Crown Drive performance vehicle"
+            sx={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 60%', filter: { xs: 'saturate(0.85) brightness(0.65)', md: 'saturate(0.85)' } }}
           />
           <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(5,5,5,0.94) 0%, rgba(5,5,5,0.72) 45%, rgba(5,5,5,0.25) 100%)' }} />
           <Box sx={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(5,5,5,0.7) 0%, transparent 30%, transparent 65%, #070707 100%)' }} />
         </Box>
 
-        <Box className="container-lux" sx={{ position: 'relative', zIndex: 1, pt: { xs: 10, md: 6 }, pb: { xs: 16, md: 20 } }}>
+        <Box className="container-lux" sx={{ position: 'relative', zIndex: 1, pt: { xs: 7, md: 8 }, pb: { xs: 6, md: 12 } }}>
           <FadeIn>
             <Stack direction="row" spacing={1.4} alignItems="center" sx={{ mb: 3 }}>
-              <Box sx={{ width: 44, height: 1, bgcolor: 'gold' }} />
+              <Box sx={{ width: 44, height: '1px', flexShrink: 0, bgcolor: 'gold' }} />
               <Typography className="eyebrow">{t('hero.eyebrow')}</Typography>
             </Stack>
           </FadeIn>
@@ -139,12 +138,12 @@ export default function Home() {
           <BlurText
             text={t('hero.subtitle')}
             delay={0.5}
-            sx={{ mt: 3, color: 'rgba(243,238,226,0.72)', maxWidth: 560, fontSize: { xs: 15, md: 17 }, lineHeight: 1.8 }}
+            sx={{ mt: 3, color: 'rgba(243,238,226,0.86)', maxWidth: 560, fontSize: { xs: 15, md: 17 }, lineHeight: 1.8 }}
           />
 
           <FadeIn delay={0.65}>
             <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2} sx={{ mt: 4.5 }}>
-              <Magnet strength={0.18}>
+              <Magnet strength={0.18} sx={{ '& > span, & a': { width: '100%' } }}>
                 <Button component={Link} to="/rentals" size="large" variant="contained" endIcon={<ArrowForwardIcon />} sx={{ px: 4, py: 1.5 }}>
                   {t('hero.rental')}
                 </Button>
@@ -156,7 +155,7 @@ export default function Home() {
           </FadeIn>
 
           <FadeIn delay={0.9}>
-            <Stack direction="row" spacing={{ xs: 3, md: 6 }} sx={{ mt: { xs: 6, md: 8 }, flexWrap: 'wrap' }}>
+            <Stack sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', sm: 'repeat(4, auto)' }, justifyContent: 'start', gap: { xs: 2.5, sm: 4, md: 6 }, mt: { xs: 5, md: 6 } }}>
               {[
                 [stats.vehicles || 100, '+', 'Curated vehicles'],
                 [stats.branches || 6, '', 'US locations'],
@@ -167,22 +166,20 @@ export default function Home() {
                   <Typography sx={{ fontFamily: '"Cormorant Garamond", serif', fontSize: { xs: 30, md: 38 }, fontWeight: 600, color: 'cream', lineHeight: 1 }}>
                     {typeof value === 'number' ? <CountUp end={value} /> : value}<Box component="span" sx={{ color: 'gold', fontSize: 20 }}>{suffix}</Box>
                   </Typography>
-                  <Typography sx={{ fontSize: 10.5, color: 'rgba(243,238,226,0.5)', textTransform: 'uppercase', letterSpacing: '0.2em', mt: 0.8 }}>{label}</Typography>
+                  <Typography sx={{ fontSize: 10.5, color: 'rgba(243,238,226,0.72)', textTransform: 'uppercase', letterSpacing: '0.2em', mt: 0.8 }}>{label}</Typography>
                 </Box>
               ))}
             </Stack>
           </FadeIn>
         </Box>
 
-        <Box sx={{ position: 'absolute', bottom: 0, left: 0, right: 0, zIndex: 2, transform: 'translateY(42%)' }}>
-          <Box className="container-lux">
-            <BookingWidget />
-          </Box>
-        </Box>
+      </Box>
+      <Box className="container-lux" sx={{ position: 'relative', mt: { xs: 0, md: -5 } }}>
+        <BookingWidget />
       </Box>
 
       {/* --------------------------------------------------------------- marquee */}
-      <Box sx={{ pt: { xs: 14, md: 16 }, pb: { xs: 2, md: 4 }, borderBottom: '1px solid rgba(200,162,74,0.1)' }}>
+      <Box sx={{ pt: { xs: 6, md: 8 }, pb: { xs: 2, md: 4 }, borderBottom: '1px solid rgba(200,162,74,0.1)' }}>
         <Marquee items={['Porsche', 'Mercedes-AMG', 'Range Rover', 'BMW M', 'Audi Sport', 'Bentley', 'Tesla', 'Maserati']} />
       </Box>
 
@@ -221,7 +218,7 @@ export default function Home() {
       <Box sx={{ position: 'relative', borderBlock: '1px solid rgba(200,162,74,0.14)', background: 'linear-gradient(180deg,#0a0a0a,#070707)' }}>
         <Box className="container-lux" sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1fr 1fr' }, gap: { xs: 5, md: 8 }, alignItems: 'center', py: { xs: 8, md: 12 } }}>
           <Box sx={{ position: 'relative' }}>
-            <SmartImage src={STORY_IMAGE} alt="AutoLux detailing" ratio="4/5" seed={3} sx={{ borderRadius: '16px' }} />
+            <SmartImage src={STORY_IMAGE} alt="Crown Drive detailing" ratio="4/5" seed={3} sx={{ borderRadius: '16px' }} />
             <Box
               sx={{
                 position: 'absolute', right: { xs: -8, md: -30 }, bottom: { xs: -24, md: 40 }, p: 3, minWidth: 210,
@@ -239,7 +236,7 @@ export default function Home() {
 
           <Box>
             <FadeIn>
-              <Typography className="eyebrow" sx={{ mb: 1.6 }}>The AutoLux standard</Typography>
+              <Typography className="eyebrow" sx={{ mb: 1.6 }}>The Crown Drive standard</Typography>
               <Typography variant="h2" sx={{ fontSize: { xs: 36, md: 52 }, lineHeight: 1.03 }}>
                 Not a rental company.<br /><Box component="span" className="gold-text">A standard.</Box>
               </Typography>
@@ -280,7 +277,7 @@ export default function Home() {
           eyebrow={t('home.servicesEyebrow')}
           title={t('home.servicesTitle')}
           align="center"
-          text="Three ways to experience AutoLux — each delivered with the same uncompromising attention."
+          text="Three ways to experience Crown Drive — each delivered with the same uncompromising attention."
         />
         <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: 'repeat(3, 1fr)' }, gap: 2.6 }}>
           {SERVICES.map((service, i) => (
@@ -393,7 +390,7 @@ export default function Home() {
 
       <Box sx={{ py: 3, borderTop: '1px solid rgba(200,162,74,0.1)', textAlign: 'center' }}>
         <Typography sx={{ fontSize: 11, letterSpacing: '0.2em', color: 'text.secondary', textTransform: 'uppercase' }}>
-          AutoLux · Beverly Hills · Miami · Manhattan · Chicago · Dallas · Las Vegas
+          Crown Drive · Beverly Hills · Miami · Manhattan · Chicago · Dallas · Las Vegas
         </Typography>
       </Box>
     </Box>

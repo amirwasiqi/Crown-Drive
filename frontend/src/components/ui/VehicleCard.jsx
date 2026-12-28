@@ -49,7 +49,7 @@ export default function VehicleCard({ vehicle, mode = 'rent', favorite = false, 
   };
 
   return (
-    <TiltedCard max={4}>
+    <TiltedCard max={3} sx={{ height: '100%', minWidth: 0 }}>
       <Box
         className="card-hover"
         component={Link}
@@ -97,7 +97,7 @@ export default function VehicleCard({ vehicle, mode = 'rent', favorite = false, 
             </Stack>
           </Stack>
 
-          <Stack direction="row" spacing={1.6} sx={{ mt: 1.6, color: 'text.secondary', flexWrap: 'wrap' }}>
+          <Stack direction="row" useFlexGap spacing={1.4} sx={{ mt: 1.6, color: 'text.secondary', flexWrap: 'wrap' }}>
             <Stack direction="row" spacing={0.5} alignItems="center">
               <EventSeatIcon sx={{ fontSize: 14 }} /><Typography sx={{ fontSize: 12 }}>{vehicle.seats} seats</Typography>
             </Stack>
@@ -111,7 +111,7 @@ export default function VehicleCard({ vehicle, mode = 'rent', favorite = false, 
 
           <Divider sx={{ my: 2, borderColor: 'rgba(200,162,74,0.12)' }} />
 
-          <Stack direction="row" alignItems="flex-end" justifyContent="space-between">
+          <Stack direction="row" alignItems="flex-end" gap={1} flexWrap="wrap" justifyContent="space-between">
             <Box>
               {mode === 'sale' && vehicle.market_price && Number(vehicle.market_price) > Number(price) ? (
                 <Typography sx={{ fontSize: 12, color: 'text.secondary', textDecoration: 'line-through' }}>{money(vehicle.market_price)}</Typography>

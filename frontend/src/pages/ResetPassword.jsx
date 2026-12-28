@@ -64,7 +64,7 @@ export default function ResetPassword() {
       accent="password"
       text="Pick something strong and unique. Signing in elsewhere will require the new password."
       quote="Security is a quiet kind of luxury."
-      quoteBy="AutoLux member care"
+      quoteBy="Crown Drive member care"
     >
       {done ? (
         <Box sx={{ textAlign: 'center', py: 3 }}>

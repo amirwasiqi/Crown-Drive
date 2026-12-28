@@ -171,7 +171,7 @@ export default function DashboardLayout() {
               </IconButton>
             )}
             <Box sx={{ flex: 1, minWidth: 0 }}>
-              <Typography sx={{ fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'text.secondary' }}>My AutoLux</Typography>
+              <Typography sx={{ fontSize: 10, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'text.secondary' }}>My Crown Drive</Typography>
               <Typography noWrap sx={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 21, lineHeight: 1.2 }}>{current}</Typography>
             </Box>
             <Tooltip title="Back to website">
@@ -202,7 +202,7 @@ export default function DashboardLayout() {
 
         <Box sx={{ px: { xs: 2, sm: 3, md: 4 }, py: 2.4, borderTop: '1px solid rgba(200,162,74,0.1)' }}>
           <Typography sx={{ fontSize: 11, color: 'text.secondary', textAlign: 'center' }}>
-            AutoLux member workspace · Need help? <Box component={NavLink} to="/contact" sx={{ color: 'gold' }}>Contact concierge</Box>
+            Crown Drive member workspace · Need help? <Box component={NavLink} to="/contact" sx={{ color: 'gold' }}>Contact concierge</Box>
           </Typography>
         </Box>
       </Box>

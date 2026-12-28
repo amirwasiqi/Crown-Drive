@@ -1,6 +1,6 @@
-# AutoLux — Premium Automotive Platform
+# Crown Drive — Premium Automotive Platform
 
-AutoLux is a complete automotive commerce platform built from the `Master Prompt.md` and `Features.md` specifications. It combines premium vehicle rentals, vehicle sales, an accessories shop, customer accounts, staff operations and a full administration console in one integrated application.
+Crown Drive is a complete automotive commerce platform built from the `Master Prompt.md` and `Features.md` specifications. It combines premium vehicle rentals, vehicle sales, an accessories shop, customer accounts, staff operations and a full administration console in one integrated application.
 
 > **Demo environment:** every external provider (email, SMS, payments, Google OAuth, S3) runs in a safe mock mode by default. Live keys can be added later without code changes. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) and the integration guides in `docs/`.
 
@@ -185,4 +185,4 @@ All integration code paths are implemented and exercised in mock mode. Live deli
 
 ## License / demo disclaimer
 
-AutoLux is a demonstration platform. Vehicle imagery comes from licensed stock photography; pricing, availability, branches and customer records are seeded demo data. Replace them before any commercial use.
+Crown Drive is a demonstration platform. Vehicle imagery comes from licensed stock photography; pricing, availability, branches and customer records are seeded demo data. Replace them before any commercial use.

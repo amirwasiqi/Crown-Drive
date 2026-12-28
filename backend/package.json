@@ -1,9 +1,9 @@
 {
-  "name": "autolux-backend",
+  "name": "crown-drive-backend",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "AutoLux REST API",
+  "description": "Crown Drive REST API",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

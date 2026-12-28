@@ -53,24 +53,30 @@ export async function sendEmail({ to, subject, html, text, replyTo, from, tags }
   }
 }
 
+const escapeHtml = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+
 export const emailTemplates = {
   verifyEmail(name, link) {
     return {
-      subject: 'Verify your AutoLux email',
-      html: `<div style="font-family:Arial,sans-serif;background:#0b0b0b;color:#f5f5f5;padding:32px">
-        <h2 style="color:#d4af37">Welcome to AutoLux, ${name}</h2>
-        <p>Confirm your email address to activate your account.</p>
-        <p><a href="${link}" style="background:#d4af37;color:#080808;padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold">Verify email</a></p>
-        <p style="color:#999;font-size:12px">If you did not create this account, ignore this email.</p>
+      subject: 'Verify your Crown Drive account',
+      text: 'Verify your Crown Drive account within 24 hours. Open ' + link,
+      html: `<div style="background:#0d0d0d;color:#f3eee2;font:16px/1.6 Arial,sans-serif;padding:32px;max-width:540px;margin:auto">
+        <div style="color:#e6cd8a;font:700 28px Georgia,serif">Crown Drive</div>
+        <h1 style="font-size:23px;margin:24px 0 8px">Verify your account</h1>
+        <p>Hello ${escapeHtml(name)}, confirm your email address to finish setting up your Crown Drive account.</p>
+        <a href="${escapeHtml(link)}" style="display:inline-block;background:#e6cd8a;color:#080808;padding:13px 24px;border-radius:6px;text-decoration:none;font-weight:bold">Verify my account</a>
+        <p style="font-size:14px;color:#d1cbbf">This link expires in 24 hours. If you did not sign up or sign in, you can ignore this message.</p>
+        <p style="font-size:13px;color:#bbb">If the button does not work, open this link in your browser.</p>
+        <a style="font-size:12px;color:#e6cd8a;word-break:break-all" href="${escapeHtml(link)}">${escapeHtml(link)}</a>
       </div>`,
     };
   },
   resetPassword(name, link) {
     return {
-      subject: 'Reset your AutoLux password',
+      subject: 'Reset your Crown Drive password',
       html: `<div style="font-family:Arial,sans-serif;background:#0b0b0b;color:#f5f5f5;padding:32px">
         <h2 style="color:#d4af37">Password reset</h2>
-        <p>Hello ${name}, we received a request to reset your password.</p>
+        <p>Hello ${escapeHtml(name)}, we received a request to reset your password.</p>
         <p><a href="${link}" style="background:#d4af37;color:#080808;padding:12px 22px;border-radius:6px;text-decoration:none;font-weight:bold">Choose a new password</a></p>
         <p style="color:#999;font-size:12px">This link expires in 60 minutes.</p>
       </div>`,
@@ -78,18 +84,18 @@ export const emailTemplates = {
   },
   securityAlert(name, message) {
     return {
-      subject: 'AutoLux security alert',
+      subject: 'Crown Drive security alert',
       html: `<div style="font-family:Arial,sans-serif;background:#0b0b0b;color:#f5f5f5;padding:32px">
         <h2 style="color:#d4af37">Security alert</h2>
-        <p>Hello ${name},</p><p>${message}</p>
+        <p>Hello ${escapeHtml(name)},</p><p>${message}</p>
       </div>`,
     };
   },
   contactConfirmation(name) {
     return {
-      subject: 'We received your message — AutoLux',
+      subject: 'We received your message — Crown Drive',
       html: `<div style="font-family:Arial,sans-serif;background:#0b0b0b;color:#f5f5f5;padding:32px">
-        <h2 style="color:#d4af37">Thank you, ${name}</h2>
+        <h2 style="color:#d4af37">Thank you, ${escapeHtml(name)}</h2>
         <p>Our team has received your message and will reply shortly.</p>
       </div>`,
     };

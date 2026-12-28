@@ -50,7 +50,7 @@ export default function Branches() {
         eyebrow="Coast to coast"
         title="Six cities."
         accent="One standard."
-        text="Flagship showrooms, airport counters and delivery hubs — every AutoLux branch is staffed by people who care about cars as much as you do."
+        text="Flagship showrooms, airport counters and delivery hubs — every Crown Drive branch is staffed by people who care about cars as much as you do."
         image={HERO}
         crumbs={[{ label: 'Branches' }]}
       >

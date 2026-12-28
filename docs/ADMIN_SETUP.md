@@ -2,7 +2,7 @@
 
 ## No hardcoded Super Admin
 
-AutoLux never ships a default administrator password. The first Super Admin is created in one of two audited ways.
+Crown Drive never ships a default administrator password. The first Super Admin is created in one of two audited ways.
 
 ### Option A — first-run web wizard
 

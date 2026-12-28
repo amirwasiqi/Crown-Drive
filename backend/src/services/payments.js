@@ -9,10 +9,10 @@ import logger from '../utils/logger.js';
 const stripe = config.payments.stripeKey ? new Stripe(config.payments.stripeKey, { apiVersion: '2024-12-18.acacia' }) : null;
 
 const LABELS = {
-  rental: 'AutoLux rental booking',
-  shop_order: 'AutoLux shop order',
-  sales_order: 'AutoLux vehicle deposit',
-  other: 'AutoLux payment',
+  rental: 'Crown Drive rental booking',
+  shop_order: 'Crown Drive shop order',
+  sales_order: 'Crown Drive vehicle deposit',
+  other: 'Crown Drive payment',
 };
 
 export const paymentsLive = () => config.payments.mode === 'live';

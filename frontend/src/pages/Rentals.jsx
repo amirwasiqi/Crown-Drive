@@ -90,7 +90,7 @@ export default function Rentals() {
       </PageHero>
 
       <Section>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '280px 1fr' }, gap: { xs: 3, md: 4 }, alignItems: 'start' }}>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '280px minmax(0, 1fr)' }, gap: { xs: 3, md: 4 }, alignItems: 'start' }}>
           <Box sx={{ display: { xs: 'none', md: 'block' } }}>
             <VehicleFilters value={filters} onChange={(f) => setFilters({ ...f, page: 1 })} filters={facets} onReset={reset} />
           </Box>
@@ -106,7 +106,7 @@ export default function Rentals() {
                 InputProps={{ startAdornment: <InputAdornment position="start"><SearchIcon sx={{ fontSize: 18, color: 'text.secondary' }} /></InputAdornment> }}
                 sx={{ maxWidth: { sm: 420 } }}
               />
-              <Stack direction="row" spacing={1.5} alignItems="center">
+              <Stack direction="row" spacing={1.5} alignItems="center" sx={{ flexShrink: 0, justifyContent: 'space-between' }}>
                 <Typography sx={{ fontSize: 13, color: 'text.secondary', whiteSpace: 'nowrap' }}>
                   {meta.total} vehicle{meta.total === 1 ? '' : 's'}
                 </Typography>
@@ -126,7 +126,7 @@ export default function Rentals() {
               <LoadingBlock height={420} />
             ) : vehicles.length ? (
               <>
-                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: '1fr 1fr', lg: 'repeat(3, 1fr)' }, gap: 2.4 }}>
+                <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, minmax(0, 1fr))', lg: 'repeat(3, minmax(0, 1fr))' }, gap: 2.4 }}>
                   {vehicles.map((vehicle, i) => (
                     <FadeIn key={vehicle.id} delay={(i % 6) * 0.04}>
                       <VehicleCard vehicle={vehicle} />

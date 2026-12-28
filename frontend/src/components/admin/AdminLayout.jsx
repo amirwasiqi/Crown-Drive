@@ -235,7 +235,7 @@ export default function AdminLayout() {
             )}
             <Box sx={{ flex: 1, minWidth: 0 }}>
               <Typography sx={{ fontSize: 9.5, letterSpacing: '0.22em', textTransform: 'uppercase', color: 'text.secondary' }}>
-                AutoLux management
+                Crown Drive management
               </Typography>
               <Typography noWrap sx={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 21, lineHeight: 1.2 }}>
                 {current}
@@ -287,7 +287,7 @@ export default function AdminLayout() {
 
         <Box sx={{ px: { xs: 2, md: 4 }, py: 2, borderTop: '1px solid rgba(200,162,74,0.1)' }}>
           <Typography sx={{ fontSize: 10.5, color: 'text.secondary', textAlign: 'center' }}>
-            AutoLux management workspace · All administrative actions are audited.
+            Crown Drive management workspace · All administrative actions are audited.
           </Typography>
         </Box>
       </Box>

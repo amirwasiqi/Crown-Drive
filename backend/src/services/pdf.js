@@ -28,7 +28,7 @@ function finish(doc, file) {
 
 function header(doc, title, subtitle) {
   doc.rect(0, 0, doc.page.width, 110).fill(BLACK);
-  doc.fill(GOLD).font('Helvetica-Bold').fontSize(26).text('AUTOLUX', 50, 34);
+  doc.fill(GOLD).font('Helvetica-Bold').fontSize(26).text('CROWN DRIVE', 50, 34);
   doc.fill('#FFFFFF').font('Helvetica').fontSize(10).text('PREMIUM AUTOMOTIVE', 50, 64, { characterSpacing: 2 });
   doc.fill('#FFFFFF').font('Helvetica-Bold').fontSize(14).text(title, 50, 86);
   if (subtitle) doc.fill('#BBBBBB').font('Helvetica').fontSize(9).text(subtitle, 50, 100);
@@ -109,7 +109,7 @@ export async function generateContractPdf({ reservation, vehicle, branch, user }
   doc.font('Helvetica').fontSize(9).fill(GRAY).text(
     `Accepted electronically on ${p.acceptedAt ? new Date(p.acceptedAt).toLocaleString('en-US') : new Date(reservation.created_at).toLocaleString('en-US')}.`,
   );
-  doc.text(`Generated ${new Date().toLocaleString('en-US')} · AutoLux · autolux.example`, 50, doc.page.height - 60);
+  doc.text(`Generated ${new Date().toLocaleString('en-US')} · Crown Drive`, 50, doc.page.height - 60);
 
   return finish(doc, file);
 }
@@ -121,7 +121,7 @@ export async function generateReceiptPdf({ payment, user }) {
   header(doc, 'PAYMENT RECEIPT', `Receipt ${payment.reference}`);
 
   doc.fill('#111111').font('Helvetica-Bold').fontSize(12).text('Billed to');
-  doc.font('Helvetica').fontSize(10).fill('#333333').text(user?.full_name || 'AutoLux customer');
+  doc.font('Helvetica').fontSize(10).fill('#333333').text(user?.full_name || 'Crown Drive customer');
   doc.text(user?.email || '');
 
   doc.moveDown(1);
@@ -141,7 +141,7 @@ export async function generateReceiptPdf({ payment, user }) {
     y += 20;
   });
   doc.y = y + 24;
-  doc.fill(GRAY).font('Helvetica').fontSize(9).text('Thank you for choosing AutoLux. This receipt is generated from verified payment records.', { align: 'center' });
-  doc.text('AutoLux · autolux.example', 50, doc.page.height - 60, { align: 'center' });
+  doc.fill(GRAY).font('Helvetica').fontSize(9).text('Thank you for choosing Crown Drive. This receipt is generated from verified payment records.', { align: 'center' });
+  doc.text('Crown Drive', 50, doc.page.height - 60, { align: 'center' });
   return finish(doc, file);
 }

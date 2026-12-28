@@ -580,12 +580,12 @@ adminCatalogRouter.patch('/sales/enquiries/:id', requirePermission('sales:manage
   if (req.body.response && req.body.response !== e.response) {
     await sendEmail({
       to: e.email,
-      subject: 'Your AutoLux vehicle enquiry',
+      subject: 'Your Crown Drive vehicle enquiry',
       replyTo: config.email.contactReceiver,
       html: `<div style="font-family:Arial;padding:24px;background:#0b0b0b;color:#f5f5f5">
         <h2 style="color:#C8A24A">Hello ${e.name}</h2>
         <p style="white-space:pre-wrap">${req.body.response.replace(/[<>]/g, '')}</p>
-        <p style="color:#888;font-size:12px">AutoLux Sales Team</p></div>`,
+        <p style="color:#888;font-size:12px">Crown Drive Sales Team</p></div>`,
     });
   }
   const { rows } = await query(
@@ -969,7 +969,7 @@ adminCatalogRouter.patch('/contact/:id', requirePermission('contact:write'), val
       html: `<div style="font-family:Arial;padding:24px;background:#0b0b0b;color:#f5f5f5">
         <p>Hello ${msg.name},</p>
         <p style="white-space:pre-wrap">${req.body.response.replace(/[<>]/g, '')}</p>
-        <p style="color:#888;font-size:12px">AutoLux Support</p></div>`,
+        <p style="color:#888;font-size:12px">Crown Drive Support</p></div>`,
     });
     if (delivery.status === 'failed') throw new ApiError(503, 'Email delivery failed. Please reply from your inbox.', 'EMAIL_FAILED');
     emailStatus = delivery.status;

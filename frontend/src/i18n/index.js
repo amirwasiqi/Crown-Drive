@@ -36,8 +36,8 @@ const en = {
   },
   auth: {
     welcome: 'Welcome back', welcomeText: 'Sign in to manage bookings, orders and your garage.',
-    createTitle: 'Create your account', createText: 'One account for rentals, purchases and everything AutoLux.',
-    noAccount: 'New to AutoLux?', haveAccount: 'Already have an account?', forgot: 'Forgot password?',
+    createTitle: 'Create your account', createText: 'One account for rentals, purchases and everything Crown Drive.',
+    noAccount: 'New to Crown Drive?', haveAccount: 'Already have an account?', forgot: 'Forgot password?',
   },
 };
 
@@ -47,7 +47,7 @@ const de = {
   hero: { eyebrow: 'Premium-Automobile, neu definiert', title1: 'Erlebe das', title2: 'Außergewöhnliche', subtitle: 'Eine kuratierte Flotte der besten Fahrzeuge der Welt — tageweise mieten, fürs Leben kaufen und jeden Kilometer pflegen.', rental: 'Fahrzeug mieten', browse: 'Kollektion ansehen' },
   home: { fleetEyebrow: 'Die Kollektion', fleetTitle: 'Ausgewählte Fahrzeuge', fleetText: 'Handverlesen, sorgfältig gepflegt und bereit, wenn Sie es sind.', servicesEyebrow: 'Was wir tun', servicesTitle: 'Ein Standard. Jede Reise.', branchesEyebrow: 'Wo Sie uns finden', branchesTitle: 'Sechs Städte. Eine Leidenschaft.', productsEyebrow: 'Der Shop', productsTitle: 'Pflege für jedes Detail' },
   footer: { tagline: 'Miete, Verkauf und Autopflege — mit kompromisslosem Anspruch.', explore: 'Entdecken', company: 'Unternehmen', support: 'Support', legal: 'Rechtliches', newsletter: 'Newsletter', newsletterText: 'Neuheiten, private Angebote und Geschichten. Kein Lärm.', subscribe: 'Abonnieren', rights: 'Alle Rechte vorbehalten.' },
-  auth: { welcome: 'Willkommen zurück', welcomeText: 'Melden Sie sich an, um Buchungen und Bestellungen zu verwalten.', createTitle: 'Konto erstellen', createText: 'Ein Konto für Miete, Kauf und alles bei AutoLux.', noAccount: 'Neu bei AutoLux?', haveAccount: 'Bereits ein Konto?', forgot: 'Passwort vergessen?' },
+  auth: { welcome: 'Willkommen zurück', welcomeText: 'Melden Sie sich an, um Buchungen und Bestellungen zu verwalten.', createTitle: 'Konto erstellen', createText: 'Ein Konto für Miete, Kauf und alles bei Crown Drive.', noAccount: 'Neu bei Crown Drive?', haveAccount: 'Bereits ein Konto?', forgot: 'Passwort vergessen?' },
 };
 
 const fr = {
@@ -56,7 +56,7 @@ const fr = {
   hero: { eyebrow: 'L’automobile premium, réinventée', title1: 'Vivez l’', title2: 'Extraordinaire', subtitle: 'Une flotte sélectionnée des plus belles voitures du monde — louez à la journée, achetez pour la vie et prenez soin de chaque kilomètre.', rental: 'Louer un véhicule', browse: 'Voir la collection' },
   home: { fleetEyebrow: 'La collection', fleetTitle: 'Véhicules en vedette', fleetText: 'Sélectionnés à la main, entretenus avec soin et prêts quand vous l’êtes.', servicesEyebrow: 'Ce que nous faisons', servicesTitle: 'Un standard. Chaque trajet.', branchesEyebrow: 'Où nous trouver', branchesTitle: 'Six villes. Une obsession.', productsEyebrow: 'La boutique', productsTitle: 'Soigner chaque détail' },
   footer: { tagline: 'Location, vente et entretien — avec une exigence sans compromis.', explore: 'Explorer', company: 'Entreprise', support: 'Assistance', legal: 'Mentions légales', newsletter: 'Newsletter', newsletterText: 'Nouveautés, offres privées et récits. Sans bruit.', subscribe: 'S’abonner', rights: 'Tous droits réservés.' },
-  auth: { welcome: 'Bon retour', welcomeText: 'Connectez-vous pour gérer vos réservations et commandes.', createTitle: 'Créer un compte', createText: 'Un compte pour la location, l’achat et tout AutoLux.', noAccount: 'Nouveau chez AutoLux ?', haveAccount: 'Déjà un compte ?', forgot: 'Mot de passe oublié ?' },
+  auth: { welcome: 'Bon retour', welcomeText: 'Connectez-vous pour gérer vos réservations et commandes.', createTitle: 'Créer un compte', createText: 'Un compte pour la location, l’achat et tout Crown Drive.', noAccount: 'Nouveau chez Crown Drive ?', haveAccount: 'Déjà un compte ?', forgot: 'Mot de passe oublié ?' },
 };
 
 const ar = {
@@ -65,7 +65,7 @@ const ar = {
   hero: { eyebrow: 'السيارات الفاخرة، بمعيار جديد', title1: 'قُد', title2: 'الاستثنائي', subtitle: 'أسطول مختار بعناية من أفضل سيارات العالم — استأجر باليوم، وامتلك مدى الحياة، واعتنِ بكل ميل.', rental: 'استأجر سيارة', browse: 'استكشف المجموعة' },
   home: { fleetEyebrow: 'المجموعة', fleetTitle: 'سيارات مميزة', fleetText: 'مختارة يدويًا، مصانة بدقة وجاهزة عندما تكون أنت جاهزًا.', servicesEyebrow: 'ما نقدمه', servicesTitle: 'معيار واحد. كل رحلة.', branchesEyebrow: 'أين تجدنا', branchesTitle: 'ست مدن. شغف واحد.', productsEyebrow: 'المتجر', productsTitle: 'عناية بكل تفصيل' },
   footer: { tagline: 'تأجير وبيع وعناية بالسيارات — بمعيار لا يقبل المساومة.', explore: 'استكشف', company: 'الشركة', support: 'الدعم', legal: 'قانوني', newsletter: 'القائمة البريدية', newsletterText: 'وافدون جدد وعروض خاصة وقصص قيادة. بلا ضجيج.', subscribe: 'اشترك', rights: 'كل الحقوق محفوظة.' },
-  auth: { welcome: 'مرحبًا بعودتك', welcomeText: 'سجّل الدخول لإدارة حجوزاتك وطلباتك.', createTitle: 'أنشئ حسابك', createText: 'حساب واحد للتأجير والشراء وكل ما يخص AutoLux.', noAccount: 'جديد في AutoLux؟', haveAccount: 'لديك حساب بالفعل؟', forgot: 'نسيت كلمة المرور؟' },
+  auth: { welcome: 'مرحبًا بعودتك', welcomeText: 'سجّل الدخول لإدارة حجوزاتك وطلباتك.', createTitle: 'أنشئ حسابك', createText: 'حساب واحد للتأجير والشراء وكل ما يخص Crown Drive.', noAccount: 'جديد في Crown Drive؟', haveAccount: 'لديك حساب بالفعل؟', forgot: 'نسيت كلمة المرور؟' },
 };
 
 const resources = { en: { translation: en }, de: { translation: de }, fr: { translation: fr }, ar: { translation: ar } };
@@ -91,4 +91,5 @@ export function applyDirection(lang) {
   document.documentElement.dir = meta.dir;
 }
 
+applyDirection(i18n.language);
 export default i18n;

@@ -6,7 +6,7 @@ export default function Privacy() {
       title="Privacy Policy"
       eyebrow="Your data"
       updated="January 2026"
-      intro="This policy explains what we collect, why we collect it, how long we keep it and the choices you have. It applies to the AutoLux website, dashboards and communications."
+      intro="This policy explains what we collect, why we collect it, how long we keep it and the choices you have. It applies to the Crown Drive website, dashboards and communications."
       sections={[
         {
           id: 'collect',
@@ -39,7 +39,7 @@ export default function Privacy() {
           title: 'Sharing and processors',
           paragraphs: [
             'We share only what is necessary with payment processors, email and SMS providers, cloud hosting, and logistics partners. These processors act on our instructions under contract.',
-            'We may disclose information where required by law or to protect the rights, safety and property of AutoLux, our customers or the public.',
+            'We may disclose information where required by law or to protect the rights, safety and property of Crown Drive, our customers or the public.',
           ],
         },
         {

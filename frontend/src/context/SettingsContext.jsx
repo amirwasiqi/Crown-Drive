@@ -5,9 +5,9 @@ const SettingsContext = createContext(null);
 
 const FALLBACK = {
   brand: {
-    name: 'AutoLux',
+    name: 'Crown Drive',
     tagline: 'Drive the Extraordinary',
-    email: 'hello@autolux.example',
+    email: 'hello@crowndrive.example',
     phone: '+1 (800) 555-0199',
   },
   social: {},

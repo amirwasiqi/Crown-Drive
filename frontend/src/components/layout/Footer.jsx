@@ -17,15 +17,13 @@ const COLUMNS = [
       ['For sale', '/sales'],
       ['The shop', '/products'],
       ['Branches', '/branches'],
-      ['Our fleet', '/rentals'],
+      ['Home', '/'],
     ],
   },
   {
     title: 'company',
     links: [
       ['About', '/about'],
-      ['Careers', '/about#careers'],
-      ['Journal', '/about#journal'],
       ['Press', '/contact'],
       ['Partners', '/contact'],
     ],
@@ -46,8 +44,6 @@ const COLUMNS = [
       ['Terms of service', '/terms'],
       ['Privacy policy', '/privacy'],
       ['Cookie policy', '/cookies'],
-      ['Accessibility', '/privacy#accessibility'],
-      ['Licences', '/privacy#licences'],
     ],
   },
 ];
@@ -60,8 +56,8 @@ export default function Footer() {
   return (
     <Box component="footer" sx={{ mt: 0, borderTop: '1px solid rgba(200,162,74,0.16)', background: 'linear-gradient(180deg, #080808, #050505)' }}>
       <Box className="container-lux" sx={{ pt: { xs: 6, md: 9 }, pb: 4 }}>
-        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: '1fr', md: '1.4fr repeat(4, 1fr)' }, gap: { xs: 5, md: 4 } }}>
-          <Box>
+        <Box sx={{ display: 'grid', gridTemplateColumns: { xs: 'repeat(2, minmax(0, 1fr))', md: '1.4fr repeat(4, minmax(0, 1fr))' }, gap: { xs: 3, md: 4 } }}>
+          <Box sx={{ gridColumn: { xs: '1 / -1', md: 'auto' } }}>
             <Logo size="md" />
             <Typography sx={{ mt: 2.2, color: 'text.secondary', fontSize: 13.5, lineHeight: 1.8, maxWidth: 300 }}>
               {t('footer.tagline')}
@@ -113,7 +109,7 @@ export default function Footer() {
 
         <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 2, justifyContent: 'space-between', alignItems: { md: 'center' } }}>
           <Typography sx={{ fontSize: 12, color: 'text.secondary' }}>
-            © {new Date().getFullYear()} AutoLux Automotive Group. {t('footer.rights')}
+            © {new Date().getFullYear()} Crown Drive Automotive Group. {t('footer.rights')}
           </Typography>
           {!!settings.paymentProviders?.length && <Stack direction="row" spacing={2} alignItems="center">
             <Typography sx={{ fontSize: 11, color: 'text.secondary' }}>VISA</Typography>

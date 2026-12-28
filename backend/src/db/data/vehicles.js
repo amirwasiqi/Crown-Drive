@@ -1,9 +1,9 @@
 /**
- * AutoLux seed catalogue — 100 genuine production vehicle models.
+ * Crown Drive seed catalogue — 100 genuine production vehicle models.
  *
  * Prices are *reference estimates* compiled from public manufacturer/MSRP
  * information for illustration and seeding. They are NOT live market quotes.
- * Actual AutoLux prices are stored separately (sale_price / rental_* columns)
+ * Actual Crown Drive prices are stored separately (sale_price / rental_* columns)
  * and can be changed by authorised administrators in the dashboard.
  *
  * Row format:

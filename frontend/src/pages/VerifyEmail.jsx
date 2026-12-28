@@ -11,7 +11,6 @@ import { useToast } from '../context/ToastContext';
 import { useDocumentTitle } from '../components/ui/Common';
 
 export default function VerifyEmail() {
-  useDocumentTitle('Verify your email');
   const [params] = useSearchParams();
   const token = params.get('token') || '';
   const { user, refresh } = useAuth();
@@ -20,6 +19,9 @@ export default function VerifyEmail() {
   const [message, setMessage] = useState('');
   const [resending, setResending] = useState(false);
 
+  const done = state === 'done' || (!token && Boolean(user?.email_verified_at));
+  useDocumentTitle(done ? 'Account verified' : 'Verify your email');
+
   const verify = useCallback(async () => {
     if (!token) return;
     setState('working');
@@ -27,13 +29,13 @@ export default function VerifyEmail() {
       const res = await authApi.verifyEmail(token);
       setMessage(res.data.data?.message || 'Email verified');
       setState('done');
-      toast.success('Your email is verified');
-      refresh?.();
+      window.history.replaceState(window.history.state, '', '/verify-email');
+      refresh();
     } catch (err) {
       setMessage(apiError(err, 'This verification link is invalid or has expired.'));
       setState('error');
     }
-  }, [token, toast, refresh]);
+  }, [token, refresh]);
 
   const submittedToken = useRef(null);
   useEffect(() => {
@@ -48,6 +50,7 @@ export default function VerifyEmail() {
       const res = await authApi.resend();
       const data = res.data.data || {};
       if (data.emailDelivery === 'sent') toast.success('Verification email sent');
+      else if (data.emailDelivery === 'recent') toast.info('A link was sent recently. Please wait one minute before requesting another.');
       else toast.error('We could not send a verification email. Please contact support.');
     } catch (err) {
       toast.error(apiError(err, 'We could not resend the verification email.'));
@@ -58,12 +61,12 @@ export default function VerifyEmail() {
 
   return (
     <AuthShell
-      eyebrow="One last detail"
-      title="Verify your"
-      accent="email"
-      text="Verified accounts unlock faster checkout, instant booking and important security notices."
+      eyebrow="Crown Drive membership"
+      title={done ? 'Account' : 'Verify your'}
+      accent={done ? 'verified' : 'email'}
+      text={done ? '' : 'Use the link in your verification email within 24 hours.'}
       quote="Trust is built in the details."
-      quoteBy="AutoLux security"
+      quoteBy="Crown Drive security"
     >
       {state === 'working' && (
         <Stack alignItems="center" spacing={2.2} sx={{ py: 4 }}>
@@ -74,16 +77,15 @@ export default function VerifyEmail() {
         </Stack>
       )}
 
-      {state === 'done' && (
-        <Box sx={{ textAlign: 'center', py: 3 }}>
+      {done && (
+        <Box role="status">
           <CheckCircleIcon sx={{ fontSize: 48, color: 'success.main', mb: 1.6 }} />
-          <Typography sx={{ fontFamily: '"Cormorant Garamond", serif', fontSize: 32 }}>You are verified</Typography>
-          <Typography sx={{ color: 'text.secondary', fontSize: 14, mt: 1.2 }}>{message}</Typography>
-          <Stack direction="row" spacing={1.5} justifyContent="center" sx={{ mt: 3.2 }}>
+          <Typography sx={{ color: 'text.secondary', fontSize: 14, mt: 1.2 }}>{message || 'Your Crown Drive account is verified.'}</Typography>
+          <Stack direction={{ xs: 'column', sm: 'row' }} spacing={1.5} sx={{ mt: 3.2 }}>
             <Button component={Link} to={user ? '/dashboard' : '/login'} variant="contained">
               {user ? 'Open my dashboard' : 'Sign in'}
             </Button>
-            <Button component={Link} to="/" variant="outlined">Browse the collection</Button>
+            <Button component={Link} to="/" variant="outlined">Home</Button>
           </Stack>
         </Box>
       )}
@@ -97,19 +99,21 @@ export default function VerifyEmail() {
               <Typography sx={{ color: 'text.secondary', fontSize: 14, mt: 1, lineHeight: 1.8 }}>{message}</Typography>
             </Box>
           </Stack>
-          {user ? (
+          {user?.email_verified_at ? (
+            <Button component={Link} to="/dashboard/profile" variant="outlined" sx={{ mt: 3 }}>Check my account status</Button>
+          ) : user ? (
             <Button variant="contained" fullWidth sx={{ mt: 3 }} onClick={resend} disabled={resending}>
               {resending ? <CircularProgress size={20} sx={{ color: '#080808' }} /> : 'Send a fresh verification link'}
             </Button>
           ) : (
             <Alert severity="info" sx={{ mt: 3, bgcolor: 'rgba(200,162,74,0.06)' }}>
-              Sign in first, then open your dashboard to request a new verification email.
+              <Link to="/login">Sign in</Link> to request a new verification email.
             </Alert>
           )}
         </Box>
       )}
 
-      {(state === 'idle' || !token) && (
+      {state === 'idle' && !done && (
         <Box>
           <Stack direction="row" spacing={1.6} alignItems="flex-start">
             <MarkEmailReadIcon sx={{ fontSize: 34, color: 'gold', mt: 0.2 }} />

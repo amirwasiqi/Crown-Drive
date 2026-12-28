@@ -31,7 +31,7 @@ export default function DashboardSalesOrders() {
     <DashPage
       eyebrow="Vehicle purchases"
       title="My vehicle orders"
-      text="A record of every car you have reserved or purchased through AutoLux, with deposits and balances clearly shown."
+      text="A record of every car you have reserved or purchased through Crown Drive, with deposits and balances clearly shown."
       action={<Button component={Link} to="/sales" variant="contained">Browse for sale</Button>}
     >
       {loading ? (
