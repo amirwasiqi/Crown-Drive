@@ -169,7 +169,7 @@ export default function AdminSystem() {
         </Stack>
 
         <Stack spacing={2.4}>
-          <AdminCard title="Integrations" subtitle="Live when credentials are configured, otherwise mock mode">
+          <AdminCard title="Integrations" subtitle="Configured services and operating modes">
             <IntegrationRow label="Google OAuth" value={integrations.google_oauth} />
             <Divider sx={{ borderColor: 'rgba(200,162,74,0.08)' }} />
             <IntegrationRow label="Email (Resend)" value={integrations.email} />

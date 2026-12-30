@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 940 240" fill="none">
+  <defs>
+    <pattern id="streets" width="108" height="76" patternUnits="userSpaceOnUse">
+      <path stroke="#d1b178" stroke-opacity=".16" d="M0 0h108v76H0zM0 15h108M0 29h108M0 47h108M0 62h108M36 0v76M75 0v76"/>
+      <path stroke="#d1b178" stroke-opacity=".1" d="M16 0v15M55 15v14M94 47v29M22 29v33M68 62v14"/>
+      <path fill="#cfac63" fill-opacity=".045" d="M38 31h35v14H38zM2 64h32v10H2zM77 2h29v11H77z"/>
+    </pattern>
+    <pattern id="west" width="108" height="76" patternUnits="userSpaceOnUse" patternTransform="rotate(24)" href="#streets"/>
+    <pattern id="east" width="108" height="76" patternUnits="userSpaceOnUse" patternTransform="rotate(-22)" href="#streets"/>
+    <path id="river" d="M300-30c-10 90 162 31 178 105s-118 86-48 129 78 25 104 68"/>
+    <path id="highway" d="M230 221C387 140 452 254 553 165S702 21 766 57s64 97 190 89"/>
+    <radialGradient id="light">
+      <stop stop-color="#efbf56" stop-opacity=".24"/>
+      <stop offset="1" stop-color="#dbac4f" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pin" x2=".8" y2="1">
+      <stop stop-color="#fff2be"/>
+      <stop offset=".52" stop-color="#e6c57b"/>
+      <stop offset="1" stop-color="#b58b33"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#west)" d="M0 0h302c31 50 160 12 176 75s-118 86-48 129l66 36H0Z"/>
+  <path fill="url(#east)" d="M302 0h638v240H496l-66-36c-70-43 64-55 48-129S333 50 302 0Z"/>
+  <g stroke="#dec28e" stroke-opacity=".24" stroke-width="2">
+    <path d="M465 60 735-49M466 186 947-8M513 207 953 29M700 245l254-103M502-30l118 292M612-25l123 304M732-20l110 272M829-40l111 275"/>
+    <path d="M125 143 440 3M218 12l278 124M188 82l250 111M326 254 438 5M214 213l98-224"/>
+  </g>
+  <use href="#river" stroke="#554936" stroke-width="31"/>
+  <use href="#river" stroke="#080808" stroke-width="28"/>
+  <g stroke="#816b41">
+    <path d="M421 9l-13 55m118 36-86-8m-60 56 58 30M755 236l45-93 154-65" stroke-width="2"/>
+    <use href="#highway" stroke-width="5" opacity=".7"/>
+    <use href="#highway" stroke="#15130e" stroke-width="2.5"/>
+  </g>
+  <circle cx="610" cy="141" r="158" fill="url(#light)"/>
+  <g stroke="#e7c67b">
+    <circle cx="610" cy="141" r="84" opacity=".18"/>
+    <circle cx="610" cy="141" r="55" opacity=".32"/>
+    <circle cx="610" cy="141" r="27" opacity=".5"/>
+  </g>
+  <circle cx="610" cy="141" r="6" fill="#e6c57b" stroke="#141109" stroke-width="2"/>
+  <path fill="url(#pin)" stroke="#ffebaa" d="M610 132c-5-7-27-29-27-46a27 27 0 1 1 54 0c0 17-22 39-27 46Z"/>
+  <circle cx="610" cy="86" r="20" fill="#151109"/>
+  <path fill="url(#pin)" d="m597 79 7 5 6-8 6 8 7-5-4 13h-18Zm4 15h18v2h-18z"/>
+</svg>

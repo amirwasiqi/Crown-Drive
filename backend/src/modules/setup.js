@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { config } from '../config/env.js';
 import { query, one } from '../db/pool.js';
-import { hashPassword } from '../utils/crypto.js';
+import { hashPassword, timingSafeEqual } from '../utils/crypto.js';
 import { validate } from '../middleware/validate.js';
 import { authLimiter } from '../middleware/rateLimit.js';
 import { setupSchema } from '../validation/auth.js';
@@ -25,6 +25,7 @@ setupRouter.get('/status', async (_req, res) => {
   res.json({
     data: {
       needsSetup: count === 0,
+      requiresSetupToken: count === 0 && config.isProd,
       demoMode: config.demoMode,
       googleEnabled: config.google.enabled,
       paymentsMode: config.payments.mode,
@@ -36,6 +37,9 @@ setupRouter.get('/status', async (_req, res) => {
 });
 
 setupRouter.post('/super-admin', authLimiter, validate({ body: setupSchema }), async (req, res) => {
+  if (config.isProd && (config.setupToken.length < 32 || !timingSafeEqual(config.setupToken, req.get('X-Setup-Token') || ''))) {
+    throw ApiError.forbidden('A valid private setup code is required.');
+  }
   const count = await superAdminCount();
   if (count > 0) throw ApiError.forbidden('Setup has already been completed.');
 

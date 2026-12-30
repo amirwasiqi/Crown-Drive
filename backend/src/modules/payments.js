@@ -9,7 +9,7 @@ import { paymentLimiter } from '../middleware/rateLimit.js';
 import { ApiError } from '../utils/http.js';
 import { config } from '../config/env.js';
 import {
-  applyPaymentSuccess, refundPayment, syncPaymentByReference, verifyStripeWebhook, paymentsLive,
+  applyPaymentSuccess, refundPayment, syncPaymentByReference, verifyStripeWebhook, paymentMode,
 } from '../services/payments.js';
 import { generateReceiptPdf } from '../services/pdf.js';
 import { audit } from '../services/audit.js';
@@ -21,12 +21,16 @@ export const webhookRouter = Router();
 webhookRouter.post('/stripe', async (req, res) => {
   const signature = req.headers['stripe-signature'];
   const event = verifyStripeWebhook(req.body, signature);
-  if (event.type === 'checkout.session.completed' || event.type === 'payment_intent.succeeded') {
-    const ref = event.data?.object?.metadata?.paymentReference
-      || event.data?.object?.metadata?.payment_reference;
-    const payment = ref ? await one('SELECT * FROM payments WHERE reference = $1', [ref]) : null;
-    if (payment) {
-      await applyPaymentSuccess(payment.id, event.data?.object?.payment_intent || event.data?.object?.id, { webhook: event.type });
+  const session = event.data?.object;
+  if (['checkout.session.completed', 'checkout.session.async_payment_succeeded'].includes(event.type) &&
+      session?.payment_status === 'paid' && session.metadata?.paymentReference) {
+    const payment = await one(
+      "SELECT * FROM payments WHERE reference = $1 AND provider = 'stripe' AND provider_ref = $2",
+      [session.metadata.paymentReference, session.id],
+    );
+    if (payment && paymentMode(payment) === config.payments.mode && session.currency === 'usd' &&
+        session.amount_total === Math.round(Number(payment.amount) * 100)) {
+      await applyPaymentSuccess(payment.id, session.payment_intent, { webhook: event.type });
     }
   }
   res.json({ received: true });
@@ -45,7 +49,7 @@ paymentsRouter.get('/status/:reference', paymentLimiter, async (req, res) => {
       amount: synced.amount,
       provider: synced.provider,
       purpose: synced.purpose,
-      mode: paymentsLive() ? 'live' : 'mock',
+      mode: paymentMode(synced),
       related_type: synced.related_type,
       related_id: synced.related_id,
       created_at: synced.created_at,

@@ -80,6 +80,13 @@ describe('shop & branches', () => {
     expect(res.body.data[0]).toHaveProperty('rental_fleet');
     expect(res.body.data[0]).toHaveProperty('sales_inventory');
   });
+
+  it('shows the same fleet totals in the directory and the branch details', async () => {
+    const list = await request(app).get('/api/branches').expect(200);
+    const { slug, rental_fleet, sales_inventory } = list.body.data[0];
+    const detail = await request(app).get(`/api/branches/${slug}`).expect(200);
+    expect(detail.body.data.branch).toMatchObject({ slug, rental_fleet, sales_inventory });
+  });
 });
 
 describe('authorisation & validation', () => {

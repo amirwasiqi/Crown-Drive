@@ -13,15 +13,7 @@ import VehicleCard from '../components/ui/VehicleCard';
 import { EmptyState, LoadingBlock, useDocumentTitle } from '../components/ui/Common';
 import { useParams, Link } from 'react-router-dom';
 import { publicApi } from '../lib/api';
-
-const BRANCH_IMAGES = [
-  'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1900&q=80',
-  'https://images.unsplash.com/photo-1449824913935-59a10b8d2000?auto=format&fit=crop&w=1900&q=80',
-  'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1900&q=80',
-  'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?auto=format&fit=crop&w=1900&q=80',
-  'https://images.unsplash.com/photo-1444723121867-7a241cacace9?auto=format&fit=crop&w=1900&q=80',
-  'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=1900&q=80',
-];
+import { branchImage } from '../lib/branches';
 
 function normalizeHours(hours) {
   if (Array.isArray(hours)) return hours;
@@ -54,7 +46,6 @@ export default function BranchDetail() {
   const hours = useMemo(() => normalizeHours(branch?.hours), [branch]);
   const policies = branch?.rental_policies && typeof branch.rental_policies === 'object' ? branch.rental_policies : {};
   const delivery = branch?.delivery_options && typeof branch.delivery_options === 'object' ? branch.delivery_options : {};
-  const imageIndex = useMemo(() => (branch ? String(branch.slug || '').length % BRANCH_IMAGES.length : 0), [branch]);
 
   if (loading) return <Section><LoadingBlock height={520} /></Section>;
   if (notFound || !branch) {
@@ -75,7 +66,7 @@ export default function BranchDetail() {
         eyebrow={`${branch.city}, ${branch.state}`}
         title={branch.name}
         text={`${branch.address}, ${branch.city}, ${branch.state} ${branch.zip}`}
-        image={BRANCH_IMAGES[imageIndex]}
+        image={branchImage(branch.slug, 1900)}
         crumbs={[{ label: 'Branches', to: '/branches' }, { label: branch.city }]}
       >
         <Button component={Link} to="/rentals" variant="contained">Browse the fleet</Button>

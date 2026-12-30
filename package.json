@@ -12,6 +12,7 @@
     "seed:admin": "npm --prefix backend run seed:admin",
     "test": "npm --prefix backend test",
     "build": "npm --prefix frontend run build",
+    "start:render": "npm run migrate && npm --prefix backend run seed -- --if-empty && npm start",
     "start": "npm --prefix backend start"
   }
 }

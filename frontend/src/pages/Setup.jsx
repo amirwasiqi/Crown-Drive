@@ -15,6 +15,7 @@ export default function Setup() {
   const { refresh } = useAuth();
   const [status, setStatus] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [setupCode, setSetupCode] = useState('');
   const [form, setForm] = useState({ fullName: '', email: '', password: '', confirm: '' });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -43,7 +44,7 @@ export default function Setup() {
     try {
       const res = await setupApi.createSuperAdmin({
         fullName: form.fullName.trim(), email: form.email.trim(), password: form.password,
-      });
+      }, setupCode.trim());
       const token = res.data.data?.accessToken;
       if (token) setToken(token);
       await refresh();
@@ -101,6 +102,13 @@ export default function Setup() {
 
       <Box component="form" onSubmit={submit} noValidate>
         <Stack spacing={2}>
+          {status.requiresSetupToken && (
+            <TextField
+              required fullWidth type="password" autoComplete="off" label="Private setup code"
+              value={setupCode} onChange={(e) => setSetupCode(e.target.value)}
+              helperText="Use the SETUP_TOKEN from your hosting dashboard."
+            />
+          )}
           <TextField
             fullWidth label="Full name" autoComplete="name" value={form.fullName}
             onChange={(e) => setForm({ ...form, fullName: e.target.value })}

@@ -109,7 +109,7 @@ export default function PaymentResult() {
             </Typography>
             <Typography sx={{ color: 'text.secondary', mt: 1.6, fontSize: 14.5, lineHeight: 1.8 }}>
               {paid
-                ? 'Your payment is confirmed. A receipt has been emailed and every detail is available in your dashboard.'
+                ? payment.mode === 'test' ? 'Your test checkout is complete. No money was charged.' : 'Payment details are available in your dashboard.'
                 : failed
                   ? 'This payment did not complete. No funds were captured — you can try again from your dashboard.'
                   : 'Confirmation is still in progress. This page refreshes automatically every few seconds.'}
@@ -122,7 +122,7 @@ export default function PaymentResult() {
                 ['Provider', titleize(payment.provider || '—')],
                 ['Amount', money2(payment.amount)],
                 ['Status', titleize(payment.status)],
-                ['Mode', payment.provider === 'mock' ? 'Simulated · no charge' : 'Live'],
+                ['Mode', payment.mode === 'test' ? 'Test · no charge' : payment.provider === 'mock' ? 'Simulated · no charge' : 'Live'],
               ].map(([label, value], i) => (
                 <Box key={label}>
                   {i > 0 && <Divider sx={{ borderColor: 'rgba(200,162,74,0.08)' }} />}

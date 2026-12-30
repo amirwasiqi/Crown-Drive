@@ -6,7 +6,13 @@ import { ApiError } from '../utils/http.js';
 import { notify } from './audit.js';
 import logger from '../utils/logger.js';
 
-const stripe = config.payments.stripeKey ? new Stripe(config.payments.stripeKey, { apiVersion: '2024-12-18.acacia' }) : null;
+function stripeEnabled() {
+  const { mode, stripeKey, stripePublishable } = config.payments;
+  return ['test', 'live'].includes(mode) && stripeKey.startsWith(`sk_${mode}_`) &&
+    (!stripePublishable || stripePublishable.startsWith(`pk_${mode}_`));
+}
+
+const stripe = stripeEnabled() ? new Stripe(config.payments.stripeKey, { apiVersion: '2024-12-18.acacia' }) : null;
 
 const LABELS = {
   rental: 'Crown Drive rental booking',
@@ -15,19 +21,18 @@ const LABELS = {
   other: 'Crown Drive payment',
 };
 
-export const paymentsLive = () => config.payments.mode === 'live';
-
 export function onlineProviders() {
-  if (!paymentsLive()) return [];
+  const { mode, paypalMode, paypalId, paypalSecret } = config.payments;
+  if (!['test', 'live'].includes(mode)) return [];
   const providers = [];
-  if (stripe && config.payments.stripeKey.startsWith('sk_live_')) providers.push('stripe');
-  if (config.payments.paypalMode === 'live' && config.payments.paypalId && config.payments.paypalSecret) providers.push('paypal');
+  if (stripe && stripeEnabled()) providers.push('stripe');
+  if (paypalMode === (mode === 'test' ? 'sandbox' : 'live') && paypalId && paypalSecret) providers.push('paypal');
   return providers;
 }
 
 // Validate before changing inventory, reservations or cart contents.
 export function resolveProvider(provider = 'auto') {
-  if (config.demoMode && !paymentsLive()) return 'mock';
+  if (config.demoMode && config.payments.mode === 'mock') return 'mock';
   const providers = onlineProviders();
   const chosen = provider === 'auto' ? providers[0] : provider;
   if (!providers.includes(chosen)) {
@@ -44,11 +49,13 @@ async function recordIncome(client, { amount, ref, branchId = null, meta = {} })
   );
 }
 
-async function paypalAccessToken() {
+export async function paypalAccessToken() {
+  if (!onlineProviders().includes('paypal')) throw ApiError.badRequest('PayPal is unavailable for this payment mode.');
   const base = config.payments.paypalMode === 'live' ? 'https://api-m.paypal.com' : 'https://api-m.sandbox.paypal.com';
   const auth = Buffer.from(`${config.payments.paypalId}:${config.payments.paypalSecret}`).toString('base64');
   const res = await fetch(`${base}/v1/oauth2/token`, {
     method: 'POST',
+    signal: AbortSignal.timeout(12000),
     headers: { Authorization: `Basic ${auth}`, 'Content-Type': 'application/x-www-form-urlencoded' },
     body: 'grant_type=client_credentials',
   });
@@ -84,7 +91,7 @@ export async function createPayment({ userId, email, amount, purpose = 'other', 
     const ref = reference('ALP');
     const session = await stripe.checkout.sessions.create({
       mode: 'payment',
-      customer_email: email || undefined,
+      customer_email: config.payments.mode === 'live' ? email || undefined : undefined,
       line_items: [{
         quantity: 1,
         price_data: {
@@ -100,7 +107,7 @@ export async function createPayment({ userId, email, amount, purpose = 'other', 
     const { rows } = await query(
       `INSERT INTO payments (reference,user_id,provider,provider_ref,amount,status,purpose,related_type,related_id,meta)
        VALUES ($1,$2,'stripe',$3,$4,'pending',$5,$6,$7,$8) RETURNING *`,
-      [ref, userId, session.id, value, purpose, relatedType, relatedId, JSON.stringify({ checkoutUrl: session.url })],
+      [ref, userId, session.id, value, purpose, relatedType, relatedId, JSON.stringify({ checkoutUrl: session.url, mode: config.payments.mode })],
     );
     return { payment: rows[0], paid: false, provider: 'stripe', checkoutUrl: session.url };
   }
@@ -133,7 +140,7 @@ export async function createPayment({ userId, email, amount, purpose = 'other', 
     const { rows } = await query(
       `INSERT INTO payments (reference,user_id,provider,provider_ref,amount,status,purpose,related_type,related_id,meta)
        VALUES ($1,$2,'paypal',$3,$4,'pending',$5,$6,$7,$8) RETURNING *`,
-      [ref, userId, order.id, value, purpose, relatedType, relatedId, JSON.stringify({ approvalUrl: approval })],
+      [ref, userId, order.id, value, purpose, relatedType, relatedId, JSON.stringify({ approvalUrl: approval, mode: config.payments.mode })],
     );
     return { payment: rows[0], paid: false, provider: 'paypal', approvalUrl: approval };
   }
@@ -147,7 +154,7 @@ export async function applyPaymentSuccess(paymentId, providerRef = null, meta = 
     const { rows } = await client.query('SELECT * FROM payments WHERE id = $1 FOR UPDATE', [paymentId]);
     const payment = rows[0];
     if (!payment) throw ApiError.notFound('Payment not found');
-    if (payment.status === 'paid') return payment;
+    if (!['pending', 'requires_action', 'processing'].includes(payment.status)) return payment;
 
     await client.query(
       `UPDATE payments SET status = 'paid', provider_ref = COALESCE($2, provider_ref),
@@ -217,14 +224,22 @@ export async function applyPaymentSuccess(paymentId, providerRef = null, meta = 
   });
 }
 
+export function paymentMode(payment) {
+  if (payment.provider === 'mock') return 'mock';
+  // Existing provider records predate sandbox support.
+  return payment.meta?.mode || 'live';
+}
+
 export async function syncPaymentByReference(ref) {
   const payment = await one('SELECT * FROM payments WHERE reference = $1', [ref]);
   if (!payment) throw ApiError.notFound('Payment not found');
-  if (payment.status === 'paid') return payment;
+  if (!['pending', 'requires_action', 'processing'].includes(payment.status)) return payment;
+  if (paymentMode(payment) !== config.payments.mode || !onlineProviders().includes(payment.provider)) return payment;
 
   if (payment.provider === 'stripe' && stripe && payment.provider_ref) {
     const session = await stripe.checkout.sessions.retrieve(payment.provider_ref);
-    if (session.payment_status === 'paid') {
+    if (session.payment_status === 'paid' && session.livemode === (config.payments.mode === 'live') &&
+        session.amount_total === Math.round(Number(payment.amount) * 100) && session.currency === 'usd') {
       return applyPaymentSuccess(payment.id, session.payment_intent, { synced: true });
     }
   }
@@ -253,14 +268,18 @@ export async function refundPayment(payment, amount, reason, actorId) {
   }
 
   let providerRef = null;
-  if (payment.provider === 'stripe' && stripe && paymentsLive()) {
+  if (['stripe', 'paypal'].includes(payment.provider) &&
+      (paymentMode(payment) !== config.payments.mode || !onlineProviders().includes(payment.provider))) {
+    throw ApiError.badRequest('Refunds require the original payment provider and mode.');
+  }
+  if (payment.provider === 'stripe') {
     const refund = await stripe.refunds.create({
       payment_intent: payment.provider_ref,
       amount: Math.round(value * 100),
     });
     providerRef = refund.id;
   }
-  if (payment.provider === 'paypal' && paymentsLive()) {
+  if (payment.provider === 'paypal') {
     throw new ApiError(501, 'PayPal refunds must be issued from the PayPal dashboard in this build.', 'PAYPAL_REFUND_MANUAL');
   }
 
@@ -295,7 +314,13 @@ export function verifyStripeWebhook(rawBody, signature) {
   if (!stripe || !config.payments.stripeWebhookSecret) {
     throw new ApiError(503, 'Stripe webhook is not configured', 'STRIPE_WEBHOOK_UNCONFIGURED');
   }
-  return stripe.webhooks.constructEvent(rawBody, signature, config.payments.stripeWebhookSecret);
+  try {
+    const event = stripe.webhooks.constructEvent(rawBody, signature, config.payments.stripeWebhookSecret);
+    if (event.livemode !== (config.payments.mode === 'live')) throw new Error('Wrong payment mode');
+    return event;
+  } catch {
+    throw ApiError.badRequest('Invalid Stripe signature or payment mode.');
+  }
 }
 
 export { stripe };

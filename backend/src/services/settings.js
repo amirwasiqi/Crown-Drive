@@ -26,6 +26,7 @@ export async function getPublicSettings() {
   return {
     brand: s.brand || { name: 'Crown Drive', tagline: 'Drive the Extraordinary' },
     paymentProviders: onlineProviders(),
+    paymentsMode: config.payments.mode,
     customerEmailEnabled: config.email.mode === 'live' && Boolean(config.email.resendKey) && !usesResendTestDomain(),
     social: s.social || {},
     rental: s.rental || {},

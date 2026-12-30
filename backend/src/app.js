@@ -5,7 +5,7 @@ import compression from 'compression';
 import cookieParser from 'cookie-parser';
 import morgan from 'morgan';
 import path from 'node:path';
-import { config, corsOptions } from './config/env.js';
+import { backendRoot, config, corsOptions } from './config/env.js';
 import { apiLimiter } from './middleware/rateLimit.js';
 import { notFound, errorHandler } from './middleware/error.js';
 import { getPublicSettings } from './services/settings.js';
@@ -37,7 +37,9 @@ export function createApp() {
   }));
   app.use(cors(corsOptions));
   app.use(compression());
-  app.use(morgan(config.isProd ? 'combined' : 'dev', {
+  // Avoid logging verification and reset links in query strings and referrers.
+  morgan.token('request-path', (req) => req.originalUrl.split('?')[0]);
+  app.use(morgan(':method :request-path :status :response-time ms', {
     skip: (req) => ['/api/health', '/api/auth/google/callback'].includes(req.path),
     stream: { write: (msg) => logger.info(msg.trim()) },
   }));
@@ -102,6 +104,17 @@ export function createApp() {
   app.use('/api/uploads', uploadsRouter);
   app.use('/api/admin', adminRouter);
   app.use('/api/admin', adminCatalogRouter);
+
+  if (config.serveFrontend) {
+    const build = path.resolve(backendRoot, '../frontend/dist');
+    app.use('/api', notFound);
+    app.use('/uploads', notFound);
+    app.use(express.static(build, { index: false, redirect: false }));
+    app.get('/{*path}', (req, res, next) => {
+      if (!req.accepts('html') || req.path.startsWith('/assets/') || req.path.includes('/.')) return next();
+      res.set('Cache-Control', 'no-store').sendFile(path.join(build, 'index.html'));
+    });
+  }
 
   app.use(notFound);
   app.use(errorHandler);
