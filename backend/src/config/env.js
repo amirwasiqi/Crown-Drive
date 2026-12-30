@@ -9,6 +9,7 @@ export const backendRoot = path.resolve(__dirname, '../..');
 dotenv.config({ path: path.join(backendRoot, '.env') });
 
 const isProd = process.env.NODE_ENV === 'production';
+const frontendUrl = (process.env.FRONTEND_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:5173').replace(/\/+$/, '');
 const bool = (v, d = false) => (v === undefined ? d : ['1', 'true', 'yes', 'on'].includes(String(v).toLowerCase()));
 const num = (v, d) => (v === undefined || v === '' || Number.isNaN(Number(v)) ? d : Number(v));
 
@@ -26,13 +27,15 @@ export const config = {
   env: process.env.NODE_ENV || 'development',
   isProd,
   port: num(process.env.PORT, 4000),
-  frontendUrl: process.env.FRONTEND_URL || 'http://localhost:5173',
-  corsOrigins: (process.env.CORS_ORIGINS || 'http://localhost:5173')
+  frontendUrl,
+  serveFrontend: bool(process.env.SERVE_FRONTEND),
+  setupToken: process.env.SETUP_TOKEN || '',
+  corsOrigins: (process.env.CORS_ORIGINS || frontendUrl)
     .split(',')
     .map((s) => s.trim())
     .filter(Boolean),
 
-  databaseUrl: required('DATABASE_URL', 'postgres://autolux:autolux@127.0.0.1:5432/autolux'),
+  databaseUrl: required('DATABASE_URL', isProd ? undefined : 'postgres://autolux:autolux@127.0.0.1:5432/autolux'),
 
   jwt: {
     accessSecret: required('JWT_ACCESS_SECRET', isProd ? undefined : devSecret()),
@@ -44,7 +47,7 @@ export const config = {
   google: {
     clientId: process.env.GOOGLE_CLIENT_ID || '',
     clientSecret: process.env.GOOGLE_CLIENT_SECRET || '',
-    redirectUri: process.env.GOOGLE_REDIRECT_URI || 'http://localhost:4000/api/auth/google/callback',
+    redirectUri: process.env.GOOGLE_REDIRECT_URI || (isProd ? `${frontendUrl}/api/auth/google/callback` : 'http://localhost:4000/api/auth/google/callback'),
     get enabled() {
       return Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
     },
@@ -66,7 +69,7 @@ export const config = {
   },
 
   payments: {
-    mode: process.env.PAYMENTS_MODE || 'mock', // mock | live
+    mode: process.env.PAYMENTS_MODE || 'mock', // mock | test | live
     stripeKey: process.env.STRIPE_SECRET_KEY || '',
     stripeWebhookSecret: process.env.STRIPE_WEBHOOK_SECRET || '',
     stripePublishable: process.env.STRIPE_PUBLISHABLE_KEY || '',
@@ -111,5 +114,5 @@ export const corsOptions = {
   },
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Idempotency-Key', 'X-Cart-Token'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Idempotency-Key', 'X-Cart-Token', 'X-Setup-Token'],
 };

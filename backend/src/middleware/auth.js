@@ -14,6 +14,7 @@ async function resolveUser(token) {
     if (err.name === 'TokenExpiredError') throw new ApiError(401, 'Session expired, please refresh', 'TOKEN_EXPIRED');
     throw ApiError.unauthorized('Invalid authentication token');
   }
+  if (payload.typ !== 'access' || !payload.sid) throw ApiError.unauthorized('An access token is required');
   const user = await one(
     `SELECT id, email, full_name, phone, avatar_url, role_key, status, email_verified_at,
             mfa_enabled, language, first_signin_at, created_at

@@ -5,7 +5,7 @@ export const REFRESH_COOKIE = 'autolux_rt';
 const common = {
   httpOnly: true,
   secure: config.isProd,
-  sameSite: config.isProd ? 'none' : 'lax',
+  sameSite: config.isProd && !config.serveFrontend ? 'none' : 'lax',
   path: '/api/auth',
 };
 

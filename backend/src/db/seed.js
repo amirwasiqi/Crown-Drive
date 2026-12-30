@@ -505,6 +505,14 @@ async function seedDemoTransactions(demoUserIds, branchIds) {
 
 async function main() {
   const started = Date.now();
+  if (process.argv.includes('--if-empty')) {
+    const { rows } = await query("SELECT 1 FROM company_settings WHERE key = 'termsVersion'");
+    if (rows.length) {
+      console.log('Existing catalogue found. Skipping seed.');
+      await pool.end();
+      return;
+    }
+  }
   await ensurePrivateFile();
   await seedRoles();
   const branchIds = await seedBranches();

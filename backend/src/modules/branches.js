@@ -4,12 +4,15 @@ import { ApiError } from '../utils/http.js';
 
 export const branchesRouter = Router();
 
+// The detail page only previews 12 vehicles. Count the full inventory for both views.
+const branchWithCounts = `SELECT b.*,
+  (SELECT count(*)::int FROM vehicles v WHERE v.branch_id = b.id AND v.available_for_rent = true AND v.status NOT IN ('archived','sold')) AS rental_fleet,
+  (SELECT count(*)::int FROM vehicles v WHERE v.branch_id = b.id AND v.available_for_sale = true AND v.status NOT IN ('archived','sold')) AS sales_inventory
+  FROM branches b`;
+
 branchesRouter.get('/', async (_req, res) => {
   const { rows } = await query(
-    `SELECT b.*,
-            (SELECT count(*)::int FROM vehicles v WHERE v.branch_id = b.id AND v.available_for_rent = true AND v.status NOT IN ('archived','sold')) AS rental_fleet,
-            (SELECT count(*)::int FROM vehicles v WHERE v.branch_id = b.id AND v.available_for_sale = true AND v.status NOT IN ('archived','sold')) AS sales_inventory
-       FROM branches b
+    `${branchWithCounts}
       WHERE b.status <> 'inactive'
       ORDER BY b.state, b.city`,
   );
@@ -17,7 +20,7 @@ branchesRouter.get('/', async (_req, res) => {
 });
 
 branchesRouter.get('/:slug', async (req, res) => {
-  const branch = await one('SELECT * FROM branches WHERE slug = $1', [req.params.slug]);
+  const branch = await one(`${branchWithCounts} WHERE b.slug = $1`, [req.params.slug]);
   if (!branch) throw ApiError.notFound('Branch not found');
   const fleet = await query(
     `SELECT id, slug, make, model, year, category, main_image, images, rental_price_daily,

@@ -13,6 +13,7 @@
     "seed:admin": "node src/db/seed-admin.js",
     "test": "vitest run",
     "test:flows": "node --test tests/flows.integration.js",
+    "test:providers": "node scripts/test-providers.mjs",
     "test:watch": "vitest",
     "lint": "node scripts/lint.mjs"
   },

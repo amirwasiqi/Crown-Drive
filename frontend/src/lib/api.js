@@ -93,7 +93,9 @@ export const authApi = {
 
 export const setupApi = {
   status: () => api.get('/setup/status'),
-  createSuperAdmin: (payload) => api.post('/setup/super-admin', payload),
+  createSuperAdmin: (payload, code) => api.post('/setup/super-admin', payload, {
+    headers: code ? { 'X-Setup-Token': code } : {},
+  }),
 };
 
 export const publicApi = {

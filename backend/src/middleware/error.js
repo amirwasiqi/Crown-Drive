@@ -4,7 +4,7 @@ import { ApiError } from '../utils/http.js';
 import logger from '../utils/logger.js';
 
 export function notFound(req, _res, next) {
-  next(new ApiError(404, `Route not found: ${req.method} ${req.originalUrl}`, 'NOT_FOUND'));
+  next(new ApiError(404, `Route not found: ${req.method} ${req.path}`, 'NOT_FOUND'));
 }
 
 export function errorHandler(err, req, res, _next) {
@@ -41,7 +41,7 @@ export function errorHandler(err, req, res, _next) {
 
   if (status >= 500) {
     logger.error('Unhandled request error', {
-      path: req.originalUrl,
+      path: req.path,
       method: req.method,
       message: err.message,
       stack: process.env.NODE_ENV === 'production' ? undefined : err.stack,
