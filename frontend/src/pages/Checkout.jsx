@@ -207,7 +207,9 @@ export default function Checkout() {
           </Box>
 
           <Button type="submit" variant="contained" size="large" disabled={!canSubmit} sx={{ alignSelf: 'flex-start', minWidth: 240 }}>
-            {submitting ? <CircularProgress size={20} sx={{ color: '#080808' }} /> : `Pay ${money2(estimate)}`}
+            {submitting ? <CircularProgress size={20} sx={{ color: '#080808' }} /> : (
+              settings.paymentsMode === 'test' ? 'Place test order' : `Pay ${money2(estimate)}`
+            )}
           </Button>
         </Stack>
 
