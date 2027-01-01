@@ -417,7 +417,9 @@ export default function Booking() {
                 )
               ) : (
                 <Button variant="contained" endIcon={<ArrowForwardIcon />} onClick={submit} disabled={submitting || !settings.paymentProviders?.length}>
-                  {submitting ? <CircularProgress size={20} sx={{ color: '#080808' }} /> : `Confirm & pay ${money2(estimate.total)}`}
+                  {submitting ? <CircularProgress size={20} sx={{ color: '#080808' }} /> : (
+                    settings.paymentsMode === 'test' ? 'Confirm test booking' : `Confirm & pay ${money2(estimate.total)}`
+                  )}
                 </Button>
               )}
             </Stack>

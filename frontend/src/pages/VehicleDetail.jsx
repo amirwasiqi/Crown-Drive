@@ -502,7 +502,9 @@ export default function VehicleDetail() {
         </DialogContent>
         <DialogActions sx={{ p: 2.5 }}>
           <Button onClick={() => setReserveOpen(false)}>Cancel</Button>
-          <Button variant="contained" onClick={reserveVehicle} disabled={submitting}>{submitting ? 'Creating…' : 'Confirm reservation'}</Button>
+          <Button variant="contained" onClick={reserveVehicle} disabled={submitting}>
+            {submitting ? 'Creating…' : (settings.paymentsMode === 'test' ? 'Confirm test reservation' : 'Confirm reservation')}
+          </Button>
         </DialogActions>
       </Dialog>
     </Box>
