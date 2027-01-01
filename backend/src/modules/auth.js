@@ -20,7 +20,7 @@ import {
 } from '../services/authTokens.js';
 import { recordFirstSignIn } from '../services/firstSignin.js';
 import { getRolePermissions } from '../services/permissions.js';
-import { connectSender, authorizeSender, sendGmailVerification } from '../services/gmail.js';
+import { connectSender, authorizeSender, sendGmailAccountEmail } from '../services/gmail.js';
 import { sendEmail, emailTemplates } from '../services/email.js';
 import { audit, notify } from '../services/audit.js';
 import { REFRESH_COOKIE, clearRefreshCookie } from '../utils/cookies.js';
@@ -66,6 +66,11 @@ async function finishLogin(user, req, res, method, reqMeta = {}) {
   };
 }
 
+// Only transactional account templates may use the owner's Gmail grant.
+async function sendAccountEmail(message) {
+  return await sendGmailAccountEmail(message) ?? sendEmail(message);
+}
+
 async function sendVerification(user) {
   const raw = randomToken(32);
   const hash = sha256(raw);
@@ -86,8 +91,7 @@ async function sendVerification(user) {
   const link = new URL('/verify-email', config.frontendUrl);
   link.searchParams.set('token', raw);
   const message = { to: user.email, ...emailTemplates.verifyEmail(user.full_name, link.href) };
-  const delivery = await sendGmailVerification(message) ??
-    await sendEmail({ ...message, tags: [{ name: 'type', value: 'verify' }] });
+  const delivery = await sendAccountEmail({ ...message, tags: [{ name: 'type', value: 'verify' }] });
   if (delivery.status === 'failed' || (delivery.status === 'mocked' && !config.demoMode)) {
     await query('UPDATE email_verifications SET used_at = now() WHERE token_hash = $1', [hash]);
     return { emailDelivery: 'failed' };
@@ -158,7 +162,7 @@ authRouter.post('/login', loginLimiter, validate({ body: loginSchema }), async (
     await query('UPDATE users SET failed_attempts = $1, locked_until = $2 WHERE id = $3', [attempts, lock, user.id]);
     await audit({ actorId: user.id, action: 'auth.login_failed', entity: 'user', entityId: user.id, meta: { attempts }, ip: req.ip });
     if (lock) {
-      await sendEmail({
+      await sendAccountEmail({
         to: user.email,
         ...emailTemplates.securityAlert(user.full_name, 'Your account was temporarily locked after 5 failed sign-in attempts.'),
       });
@@ -233,7 +237,7 @@ authRouter.post('/forgot-password', authLimiter, validate({ body: forgotSchema }
   if (user && !isDemoAccount(user.email) && user.status === 'active') {
     const token = await issueEmailToken(user.id, 'password_resets', 60);
     const link = `${config.frontendUrl}/reset-password?token=${token}`;
-    await sendEmail({ to: user.email, ...emailTemplates.resetPassword(user.full_name, link) });
+    await sendAccountEmail({ to: user.email, ...emailTemplates.resetPassword(user.full_name, link) });
     if (config.demoMode && config.email.mode !== 'live') devResetUrl = link;
     await audit({ actorId: user.id, action: 'auth.forgot_password', entity: 'user', entityId: user.id, ip: req.ip });
   }
@@ -258,7 +262,7 @@ authRouter.post('/reset-password', authLimiter, validate({ body: resetSchema }),
   await query('UPDATE password_resets SET used_at = now() WHERE id = $1', [row.id]);
   await revokeAllSessions(row.user_id);
   const user = await one('SELECT * FROM users WHERE id = $1', [row.user_id]);
-  await sendEmail({ to: user.email, ...emailTemplates.securityAlert(user.full_name, 'Your Crown Drive password was changed. If this was not you, contact support immediately.') });
+  await sendAccountEmail({ to: user.email, ...emailTemplates.securityAlert(user.full_name, 'Your Crown Drive password was changed. If this was not you, contact support immediately.') });
   await audit({ actorId: row.user_id, action: 'auth.password_reset', entity: 'user', entityId: row.user_id, ip: req.ip });
   res.json({ data: { ok: true, message: 'Password updated. Please sign in.' } });
 });
@@ -271,7 +275,7 @@ authRouter.post('/change-password', authenticate, authLimiter, validate({ body: 
   const hash = await hashPassword(req.body.newPassword);
   await query('UPDATE users SET password_hash = $1 WHERE id = $2', [hash, user.id]);
   await revokeAllSessions(user.id, req.sessionId);
-  await sendEmail({ to: user.email, ...emailTemplates.securityAlert(user.full_name, 'Your password was changed successfully.') });
+  await sendAccountEmail({ to: user.email, ...emailTemplates.securityAlert(user.full_name, 'Your password was changed successfully.') });
   await audit({ actorId: user.id, action: 'auth.password_changed', entity: 'user', entityId: user.id, ip: req.ip });
   res.json({ data: { ok: true, message: 'Password changed' } });
 });
@@ -328,7 +332,7 @@ authRouter.post('/mfa/enable', authenticate, authLimiter, validate({ body: mfaCo
   for (const code of codes) {
     await query('INSERT INTO recovery_codes (user_id, code_hash) VALUES ($1,$2)', [req.user.id, sha256(normalizeCode(code))]);
   }
-  await sendEmail({ to: req.user.email, ...emailTemplates.securityAlert(req.user.full_name, 'Multi-factor authentication was enabled on your account.') });
+  await sendAccountEmail({ to: req.user.email, ...emailTemplates.securityAlert(req.user.full_name, 'Multi-factor authentication was enabled on your account.') });
   await audit({ actorId: req.user.id, action: 'auth.mfa_enabled', entity: 'user', entityId: req.user.id, ip: req.ip });
   res.json({ data: { ok: true, recoveryCodes: codes } });
 });
@@ -350,7 +354,7 @@ authRouter.post('/mfa/disable', authenticate, authLimiter, validate({ body: mfaD
   await query('DELETE FROM mfa_settings WHERE user_id = $1', [req.user.id]);
   await query('DELETE FROM recovery_codes WHERE user_id = $1', [req.user.id]);
   await query('UPDATE users SET mfa_enabled = false WHERE id = $1', [req.user.id]);
-  await sendEmail({ to: user.email, ...emailTemplates.securityAlert(user.full_name, 'Multi-factor authentication was disabled on your account.') });
+  await sendAccountEmail({ to: user.email, ...emailTemplates.securityAlert(user.full_name, 'Multi-factor authentication was disabled on your account.') });
   await audit({ actorId: user.id, action: 'auth.mfa_disabled', entity: 'user', entityId: user.id, ip: req.ip });
   res.json({ data: { ok: true } });
 });

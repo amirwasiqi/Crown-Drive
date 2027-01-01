@@ -69,18 +69,26 @@ export async function authorizeSender(req, res) {
   }
 }
 
-export async function sendGmailVerification({ to, subject, html }) {
+// Render's filesystem is ephemeral. Local consent stays in the owner-only file.
+async function senderToken(email) {
+  if (config.email.gmailRefreshToken) return config.email.gmailRefreshToken;
+  if (config.isProd) return null;
+  const stored = JSON.parse(await fs.readFile(tokenPath(), 'utf8'));
+  if (stored.clientId !== config.google.clientId || stored.email !== email) return null;
+  return stored.refresh;
+}
+
+export async function sendGmailAccountEmail({ to, subject, html }) {
   const email = config.email.gmailSender;
-  if (!email || config.email.mode !== 'live') return null;
-  let stored;
+  if (!email || config.email.mode !== 'live' || !config.google.enabled) return null;
   try {
-    stored = JSON.parse(await fs.readFile(tokenPath(), 'utf8'));
-    if (stored.clientId !== config.google.clientId || stored.email !== email || !stored.refresh) return null;
+    const refresh = await senderToken(email);
+    if (!refresh) return null;
     z.string().email().parse(email);
     z.string().email().parse(to);
     if (/[\r\n]/.test(email + to + subject)) throw new Error('Invalid message header');
     const oauth = client();
-    oauth.setCredentials({ refresh_token: stored.refresh });
+    oauth.setCredentials({ refresh_token: refresh });
     const mime = [
       'From: Crown Drive <' + email + '>', 'To: ' + to, 'Subject: ' + subject,
       'MIME-Version: 1.0', 'Content-Type: text/html; charset=UTF-8',
@@ -96,7 +104,7 @@ export async function sendGmailVerification({ to, subject, html }) {
     return { status: 'sent', provider: 'gmail', id: data.id };
   } catch (err) {
     if (err.code === 'ENOENT') return null;
-    logger.error('Gmail verification delivery failed', { status: err.response?.status, reason: err.response?.data?.error?.status });
+    logger.error('Gmail account email delivery failed', { status: err.response?.status, reason: err.response?.data?.error?.status });
     return { status: 'failed', provider: 'gmail' };
   }
 }

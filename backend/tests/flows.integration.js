@@ -51,7 +51,7 @@ before(async () => {
   db.searchParams.set('options', '-c search_path=' + schema);
   Object.assign(process.env, {
     DATABASE_URL: db.href, NODE_ENV: 'test', DEMO_MODE: 'true', DEMO_PASSWORD: password,
-    EMAIL_MODE: 'mock', GMAIL_SENDER_EMAIL: '', CROWN_CONNECT_GMAIL: '', SMS_MODE: 'mock', PAYMENTS_MODE: 'mock', STORAGE_DRIVER: 'local',
+    EMAIL_MODE: 'mock', GMAIL_SENDER_EMAIL: '', GMAIL_REFRESH_TOKEN: '', CROWN_CONNECT_GMAIL: '', SMS_MODE: 'mock', PAYMENTS_MODE: 'mock', STORAGE_DRIVER: 'local',
     CONTACT_RECEIVER_EMAIL: 'inbox@example.test', GOOGLE_CLIENT_ID: '', GOOGLE_CLIENT_SECRET: '',
     JWT_ACCESS_SECRET: randomUUID(), JWT_REFRESH_SECRET: randomUUID(), STRIPE_SECRET_KEY: '', STRIPE_WEBHOOK_SECRET: '',
     CORS_ORIGINS: 'http://localhost:5173', LOG_LEVEL: 'error',
@@ -435,6 +435,56 @@ test('sender consent is owner-only, separate from sign-in, and sends only the in
   assert.equal(fail.emailDelivery, 'failed');
   OAuth2Client.prototype.request.mock.mockImplementation(async () => ({ data: { id: 'retried' } }));
   assert.equal((await api(fail.accessToken)('/auth/resend-verification', 'post')).emailDelivery, 'sent');
+});
+
+test('hosted Gmail delivers verification, password resets and security alerts without local files', async t => {
+  const { OAuth2Client } = await import('google-auth-library');
+  const { config } = await import('../src/config/env.js');
+  const original = { email: config.email, isProd: config.isProd, frontendUrl: config.frontendUrl };
+  t.after(() => {
+    Object.assign(config, original);
+    config.google.clientId = process.env.GOOGLE_CLIENT_ID = '';
+    config.google.clientSecret = process.env.GOOGLE_CLIENT_SECRET = '';
+  });
+  config.google.clientId = process.env.GOOGLE_CLIENT_ID = 'hosted-client.apps.googleusercontent.com';
+  config.google.clientSecret = process.env.GOOGLE_CLIENT_SECRET = 'fixture';
+  config.isProd = true;
+  config.frontendUrl = 'https://hosted.example.test';
+  const sender = 'hosted-sender@example.test';
+  const email = 'hosted-recipient@example.test';
+  config.email = { ...original.email, mode: 'live', gmailSender: sender, gmailRefreshToken: randomUUID() };
+  const messages = [];
+  t.mock.method(OAuth2Client.prototype, 'request', async function (opts) {
+    assert.equal(this.credentials.refresh_token, config.email.gmailRefreshToken);
+    assert.equal(opts.url, 'https://gmail.googleapis.com/gmail/v1/users/me/messages/send');
+    const [headers, body] = Buffer.from(opts.data.raw, 'base64url').toString().split('\r\n\r\n');
+    assert.ok(headers.includes('To: ' + email));
+    assert.ok(headers.includes('From: Crown Drive <' + sender + '>'));
+    messages.push({ headers, html: Buffer.from(body, 'base64').toString() });
+    return { data: { id: 'fixture' } };
+  });
+  const guest = api();
+  const tokenFor = (index, pathname) => {
+    const url = new URL(messages[index].html.match(/href="([^"]+)"/)[1]);
+    assert.equal(url.origin, config.frontendUrl);
+    assert.equal(url.pathname, pathname);
+    return url.searchParams.get('token');
+  };
+  const session = await guest('/auth/register', 'post', { fullName, email, password }, 201);
+  assert.equal(session.emailDelivery, 'sent');
+  assert.equal(session.devVerificationUrl, undefined);
+  await guest('/auth/verify-email', 'post', { token: tokenFor(0, '/verify-email') });
+  const reset = await guest('/auth/forgot-password', 'post', { email });
+  assert.equal(reset.devResetUrl, undefined);
+  const token = tokenFor(1, '/reset-password');
+  await guest('/auth/reset-password', 'post', { token, password: password + '2' });
+  assert.equal(messages.length, 3);
+  assert.match(messages[2].headers, /Subject: Crown Drive security alert/);
+  await guest('/auth/reset-password', 'post', { token, password }, 400);
+  await guest('/auth/login', 'post', { email, password: password + '2' });
+  assert.equal(messages.length, 3);
+  const settings = await guest('/settings/public');
+  assert.ok(!JSON.stringify(settings).includes(config.email.gmailRefreshToken));
 });
 
 test('non-demo mode blocks seeded users and prevents simulated purchases', async (t) => {
